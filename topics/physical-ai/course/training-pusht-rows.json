@@ -1,0 +1,53 @@
+{
+  "dataset": "lerobot/pusht",
+  "retrieved_utc": "2026-11-29",
+  "source": "https://datasets-server.huggingface.co/rows?dataset=lerobot%2Fpusht&config=default&split=train&offset=0&length=3",
+  "fields": [
+    "episode_index",
+    "frame_index",
+    "timestamp",
+    "observation.state",
+    "action"
+  ],
+  "rows": [
+    {
+      "episode_index": 0,
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "observation.state": [
+        222.0,
+        97.0
+      ],
+      "action": [
+        233.0,
+        71.0
+      ]
+    },
+    {
+      "episode_index": 0,
+      "frame_index": 1,
+      "timestamp": 0.10000000149011612,
+      "observation.state": [
+        225.2523956298828,
+        89.31253051757812
+      ],
+      "action": [
+        229.0,
+        83.0
+      ]
+    },
+    {
+      "episode_index": 0,
+      "frame_index": 2,
+      "timestamp": 0.20000000298023224,
+      "observation.state": [
+        227.5923309326172,
+        84.53437805175781
+      ],
+      "action": [
+        229.0,
+        86.0
+      ]
+    }
+  ]
+}

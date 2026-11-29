@@ -2,6 +2,12 @@
 
 Start at the [HTML learning map and course notebook](index.html). The running example is a tabletop arm moving a blue block into a tray. The goal is to trace one decision from observation to motion, explain what each component contributes, and pick the subjects that warrant a deeper course.
 
+## Local course draft
+
+The revised course is being developed locally at the learner’s request. The earlier map and three starter labs had already been published. Continue editing and reviewing this revision in the local notebook until the learner considers it ready for release.
+
+The [course reading route](index.html#coursework) links four technical overviews and four deeper modules. The take-home question is how a timestamped observation becomes a state, a prediction or action, a timed command and eventually an independently scored outcome. Course notes belong in the private HTML notebook.
+
 ## Visual labs
 
 | Question | Playable result | Run record |
@@ -18,4 +24,4 @@ Run `python3 scripts/physical-ai-notebook.py serve` from the repository root and
 
 At the start of the next course pass, run `python3 scripts/physical-ai-notebook.py read` and use the latest direction on each section. Reply with `python3 scripts/physical-ai-notebook.py reply SECTION "Message"`, update the visible milestones and lesson links in `index.html`, and record the learner’s tool feedback in the relevant run. An open workspace page checks for replies and course updates. Saving a comment records it for the next active course session.
 
-**Learner feedback on the materials** is pending.
+**Learner directions received.** The private notebook contains a direction for each of the eight sections. Feedback on the revised lessons is pending.

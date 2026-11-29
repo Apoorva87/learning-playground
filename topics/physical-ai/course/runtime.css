@@ -1,0 +1,15 @@
+.clock-chart { display:grid; gap:.5rem; padding:.8rem 0; }
+.clock-band { display:grid; grid-template-columns:minmax(8.3rem,.5fr) 1.5fr; align-items:center; gap:.5rem; font-size:.85rem; }
+.track,.axis { position:relative; }
+.track { height:1rem; border-bottom:1px solid #b7cacd; background:repeating-linear-gradient(to right,#f1f6f7 0 calc(33.333% - 1px),#bad1d6 calc(33.333% - 1px) 33.333%); }
+.track i { display:block; position:absolute; top:.15rem; height:.7rem; background:#167283; border-radius:.18rem; }
+.track i[data-bar=model] { background:#225a9a; }
+.track i[data-bar=wire] { background:#a95327; }
+.track i[data-bar=budget] { background:#536f74; height:.2rem; top:.4rem; }
+.axis { display:flex; justify-content:space-between; color:#516e74; }
+#inference { display:block; width:min(28rem,100%); margin:.9rem 0; }
+.demo label { font-weight:650; }
+.demo input+label { margin-left:.7rem; }
+#compute, #score { color:#194d76; font-weight:bold; }
+.case-list { margin:.8rem 0; }
+.case-list td:first-child { font-weight:650; }

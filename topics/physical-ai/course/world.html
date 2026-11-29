@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World models · Physical AI</title>
+  <link rel="stylesheet" href="course.css"><link rel="stylesheet" href="world-figures.css"><script src="world-rollout.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Course navigation"><a href="../index.html#map">← Physical AI field guide</a></nav></header>
+<main>
+  <p class="kicker">Dynamics &amp; world models · Deep dive</p>
+  <h1>Predict the move before making it</h1>
+  <p class="lede">The arm holds the blue block at x = 6 cm. The tray center is at 12 cm. What would the next camera frame show if the arm requested a 4 cm move?</p>
+  <section>
+    <h2>Give a state an action</h2>
+    <p>The previous module combines time-aligned observations into an estimate. In a geometric pipeline, that estimate might include joint angles and velocities, block pose in the table frame, and whether the grasp is secure. A dynamics model takes that estimate and a candidate action and predicts the next state or a distribution over possible states. A policy or planner can query it again using the predicted state as input.</p>
+    <p>For the isolated carry segment, keep just the horizontal coordinate. With a rigid grasp and perfect tracking, a position-increment command gives <strong>x′ = x + u</strong>. A fitted predictor can use <strong>x′ = x + g u</strong> when the block typically travels a fraction of the request. A rigid-body simulator would instead need joint states, forces, contact geometry and a time step to integrate the motion.</p>
+  </section>
+  <section class="demo" aria-labelledby="fork-heading">
+    <h2 id="fork-heading">Fork one observation into two futures</h2>
+    <p>Both branches start at 6 cm. One requests +2 cm every tick, the other +4 cm. Switch the predictor or the horizon and follow the endpoints. These are outputs of the two scalar equations in this browser exercise.</p>
+    <div class="world-controls"><label>Predictor <select id="predictor"><option value="fit">Fitted travel fraction</option><option value="ideal">Ideal rigid tracking</option></select></label>
+    <label>Horizon <select id="horizon"><option value="1">1 tick</option><option value="2" selected>2 ticks</option><option value="3">3 ticks</option></select></label></div>
+    <figure><canvas id="branches" role="img" aria-label="Block position versus tick for two hypothetical commands. The position sequences follow below."></canvas>
+    <figcaption>Horizontal axis shows elapsed ticks. Vertical axis shows block position in centimeters. The dashed line marks the tray center at 12 cm.</figcaption></figure>
+    <div id="rollout-readout" aria-live="polite"></div>
+    <details><summary>Where did the fitted travel fraction come from?</summary>
+      <p>In three illustrative calibration trials, commands of −2, +2 and +4 cm produced displacements of −1.5, +1.5 and +3 cm. Fitting a line through zero by least squares gives g = Σ(u Δx) / Σ(u²) = (3 + 3 + 12) / (4 + 4 + 16) = 0.75. The ideal model sets g = 1. These synthetic trials cover one grasp and a small range of commands.</p>
+    </details>
+    <h3>Bring back one camera reading</h3>
+    <p>Suppose the arm executes the first +4 cm command. An independent camera now places the block at 8 cm. Before you reveal the update, which way should the estimated center move?</p>
+    <button id="measure" type="button" aria-expanded="false" aria-controls="correction">Use the camera reading</button>
+    <div id="correction" class="world-update" hidden></div>
+  </section>
+  <section aria-labelledby="rssm-title">
+    <h2 id="rssm-title">Inside Dreamer’s recurrent state-space model</h2>
+    <p>The original Dreamer learns a predictive representation directly from experience. Its image encoder and recurrent state inference can perform part of the perception work inside the model. A coordinate estimate from the previous chapter is one possible interface for our tabletop example. Dreamer’s published visual-control experiments learn their own internal coordinates. <a href="https://arxiv.org/html/1912.01603">Hafner et al., Dreamer, §§2–4</a>.</p>
+    <figure class="world-flow"><div><b>Previous latent + action</b><span>Carry forward what the last image established and what the arm did.</span></div>
+      <div><b>Recurrent memory h</b><span>A gated recurrent update remembers temporal context such as the approach to contact.</span></div>
+      <div><b>Prior p(z | h)</b><span>Predict a distribution over the next stochastic state before seeing an image.</span></div>
+      <div><b>Posterior q(z | h, image)</b><span>When a frame arrives, its encoding can revise the distribution. During imagination the prior supplies z.</span></div>
+      <figcaption>One observed transition through the recurrent state-space model. For an imagined transition, the computation uses the first three boxes. <a href="https://arxiv.org/html/1811.04551">PlaNet, §3 and Figure 2</a>.</figcaption></figure>
+    <p class="formula">h<sub>t</sub> = f(h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub>) &nbsp;·&nbsp; s<sub>t</sub> = (h<sub>t</sub>, z<sub>t</sub>)</p>
+    <p>The recurrent part h is deterministic given its inputs. The stochastic part z represents alternatives compatible with that history. Coordinates in either vector can mix motion, appearance and contact information. A learned observation decoder can turn the combined state back into an image. A separate reward head estimates immediate reward.</p>
+    <details><summary>Inspect the published model’s latent state and predictions</summary>
+      <p>The original model used 30 stochastic dimensions with a diagonal Gaussian distribution. For each dimension the network specifies a mean and a scale. The authors’ Figure 5 shows two held-out sequences. Five observed frames establish the state, then the model receives the recorded actions and predicts the following 45 steps. Inspect how far the decoded motion stays aligned with the recorded sequence. <a href="https://arxiv.org/pdf/1912.01603#page=5">Dreamer, Figure 5</a> · <a href="https://arxiv.org/html/1912.01603">Dreamer, Appendix A</a>.</p>
+    </details>
+    <h3>What teaches the prior to predict?</h3>
+    <p>Trace a training sequence of observations, actions and rewards. At each frame the posterior sees the recorded image. The image decoder reconstructs the frame, and the reward head predicts the recorded reward. A divergence term charges the model when the history-only prior and image-informed posterior differ. An unexpected frame can therefore change the posterior, while recurring patterns train the prior to anticipate that change. <a href="https://arxiv.org/html/1912.01603">Dreamer, §4, equation 10</a>.</p>
+    <p class="formula">Loss per observed step ≈ image prediction loss + reward prediction loss + β KL(posterior ‖ prior)</p>
+    <h3>How does a policy enter?</h3>
+    <p>Start from a posterior state inferred from experience. The actor proposes an action, the transition predicts the next latent, and the reward head scores it. Repeat in latent space. A value network estimates the return beyond a short rollout. Dreamer uses gradients through those imagined returns to train the actor. The trained actor can choose a real action after a fresh observation. The paper used a 15-step imagination horizon in its continuous-control setup. <a href="https://arxiv.org/html/1912.01603">Dreamer, §3 and Appendix A</a>.</p>
+    <p>PlaNet uses the same broad type of model differently. At decision time it samples candidate action sequences, scores their imagined returns and refines the sampling distribution around the better ones. It applies the first action and plans again after observing the result. <a href="https://arxiv.org/html/1811.04551">PlaNet, §2 and Algorithm 1</a>.</p>
+  </section>
+  <section><h2>What would you test on the next grasp?</h2>
+    <p>If every calibration grasp was firm, a loose block can slip while the gripper still follows its target. Evaluate one-step predictions on recorded held-out actions, then roll forward for several steps without feeding in later frames. Track block-pose error by horizon and whether predicted successful placements actually succeed. A good next-image match can coexist with a wrong prediction about a few millimeters of clearance.</p>
+    <p>Carry one distinction into the next module. The world model answers what could happen under a supplied action. A policy must select the action, using its observations and the task objective. <a href="policy.html">Continue to policies and VLA models →</a></p>
+  </section>
+</main>
+<footer class="next"><a href="state.html">← Perception &amp; state estimation</a><a href="../index.html#world">Discuss this module</a><a href="policy.html">Policies &amp; VLA models →</a></footer>
+</body></html>

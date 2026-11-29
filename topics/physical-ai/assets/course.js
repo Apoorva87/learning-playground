@@ -67,6 +67,13 @@ for (const article of document.querySelectorAll('#outline article')) {
     const link = element('a',label);link.href=url;refs.append(link);
   }
   lesson.append(refs);
+  const moduleLink = document.querySelector('#reading-list a[data-section="'+id+'"]');
+  if (moduleLink) {
+    const entry = moduleLink.cloneNode(true);
+    entry.className = 'lesson-entry';
+    entry.textContent = 'Read the lesson · ' + moduleLink.textContent;
+    lesson.append(entry);
+  }
   const feedback = element('div');
   feedback.id = 'notes-'+id;
   panel.append(lesson,feedback);

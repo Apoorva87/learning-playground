@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How fast must a robot react? · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="runtime.css"></head>
+<body><header><a href="../index.html#coursework">Physical AI coursework</a></header><main>
+<p class="kicker">Technical overview · Runtime and feedback control</p>
+<h1>How fast must a robot react?</h1>
+<p class="lede">The planner has chosen a route from pickup to a tray 12 cm away. Halfway there, the arm gets nudged. Which part of the system notices first, and how old is the camera image when a new target reaches the motors?</p>
+<section><h2>Two loops share one arm</h2>
+<p>The outer loop chooses <em>where to go</em>. A policy can output a gripper displacement. A motion planner can output joint positions and velocities indexed by time. A pose target typically needs a kinematic conversion before a joint controller can track it. The interface must name the frame, units, timestamp and validity interval. <a href="planning.html">Follow the planner’s output</a>.</p>
+<p>The inner loop reads the joints, looks up the desired position for this instant, computes a correction and writes a command to the drive. Fresh encoders can reveal a joint tracking error between two camera frames. If the block slips inside the gripper while the joints stay on target, a camera or contact sensor must reveal the mistake. <a href="body.html">Inspect the sensor signals</a>.</p>
+<p class="formula">Joint position error = desired angle − measured angle<br>Example velocity command = planned velocity + gain × position error</p>
+<p>At a desired 0.50 rad and a measured 0.48 rad, a gain of 4 s⁻¹ contributes +0.08 rad/s to the planned velocity. This one-axis arithmetic explains the feedback term. A real controller also needs actuator limits, dynamics and the command interface of its drive. <a href="../cases/block-to-tray/runs/2026-11-29-control/index.html">Nudge the simulated arm and trace its corrections</a>.</p></section>
+<section><h2>Follow the age of one image</h2>
+<p>In this timing exercise the camera supplies 30 frames/s, one policy job starts every 100 ms, and the servo samples a ready target every 1 ms. A frame and a policy job start together at time zero. These are teaching assumptions. A real reference point is the Franka Control Interface, which exchanges robot measurements and commands over Ethernet at 1 kHz. <a href="https://frankarobotics.github.io/docs/overview.html">Franka interface specifications</a>.</p>
+<div class="demo"><h3>When does the first command use this image?</h3>
+<label for="inference">Policy compute time <output id="compute" for="inference">35 ms</output></label>
+<input id="inference" type="range" min="5" max="130" value="35" step="5">
+<figure><div class="clock-chart" aria-hidden="true">
+<div class="clock-band"><span>Image preprocessing</span><div class="track"><i data-bar="prep"></i></div></div>
+<div class="clock-band"><span>Policy inference</span><div class="track"><i data-bar="model"></i></div></div>
+<div class="clock-band"><span>Delivery to servo</span><div class="track"><i data-bar="wire"></i></div></div>
+<div class="clock-band"><span>Age budget</span><div class="track"><i data-bar="budget"></i></div></div>
+<div class="clock-band"><span></span><div class="axis"><span>0</span><span>50</span><span>100</span><span>150 ms</span></div></div>
+</div><figcaption>One serialized path from exposure through preprocessing (6 ms), inference and delivery (3 ms). The lower line marks this exercise’s 80 ms observation-age limit.</figcaption></figure>
+<p id="timing" aria-live="polite"></p><p id="budget" class="formula"></p></div>
+<p><strong>Try 85 ms.</strong> The job can finish within its 100 ms period while missing the 80 ms freshness budget. A 1 kHz servo can faithfully track an outdated target. An event between exposures adds time before the camera even sees it, and waiting for a policy slot may add more. Timestamp the frame at capture and the command at consumption to measure the whole path.</p></section>
+<section><h2>What belongs on the critical path?</h2><div class="table-wrap"><table><thead><tr><th>Component</th><th>Runtime requirement</th><th>Evidence to collect</th></tr></thead><tbody>
+<tr><td>Vision and policy worker</td><td>Bound queue age. Allocate accelerator memory for weights, inputs, intermediate activations and any concurrent jobs.</td><td>Capture-to-target age distribution, dropped frames, peak memory and behavior under sustained load.</td></tr>
+<tr><td>Servo and device bus</td><td>Read, compute and write before the next scheduled cycle. Include wake-up jitter, network transfer and drive handling in that budget.</td><td>Timestamped cycle intervals, worst observed overrun and missed commands while the policy is busy.</td></tr>
+<tr><td>Supervisor</td><td>Check freshness, tracking error and limits independently of policy inference. Define the application’s response to stale data.</td><td>A trace showing the condition, supervisor decision and actual drive state.</td></tr>
+</tbody></table></div><p>In ROS 2 Control, the controller manager coordinates hardware reads, controller updates and hardware writes. In a timing-sensitive loop, page faults, dynamic allocation and blocking work can introduce unpredictable delays. Put logging and heavy inference on a separate path. <a href="https://control.ros.org/rolling/doc/ros2_control/controller_manager/doc/userdoc.html">ROS 2 Control controller manager</a> · <a href="https://design.ros2.org/articles/realtime_background.html">ROS 2 real-time design</a>.</p></section>
+<nav class="next"><a href="../index.html#control">Comment on runtime</a><a href="evaluation.html">Evaluate a rollout →</a></nav></main>
+<script src="control-timing.js"></script></body></html>

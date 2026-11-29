@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task and motion planning · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="planning-figures.css"><script src="planning-search.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Course navigation"><a href="../index.html#map">← Physical AI field guide</a></nav></header>
+<main>
+<p class="kicker">Task &amp; motion planning · Deep dive</p>
+<h1>Find a way to the tray</h1>
+<p class="lede">The instruction gives a destination. The blue block still has to pass a fixture on the table. How does the robot choose a grasp and route that work together?</p>
+<section>
+  <h2>Turn the goal into preconditions</h2>
+  <p>A policy can nominate the block, a grasp or a short action sequence. In a modular stack the planner also receives a scene estimate, the arm’s joint state and a goal region. For our tray, the release goal includes a centered block at x = 12 cm, a suitable height and an open gripper after placement. The task planner works backward from the facts each action needs.</p>
+  <div class="table-wrap"><table><thead><tr><th>Subgoal</th><th>Required fact</th><th>What changes</th></tr></thead><tbody>
+  <tr><td>Approach and grasp</td><td>Open fingers can reach a candidate pose.</td><td>Close the fingers and verify the grasp before marking the block attached.</td></tr>
+  <tr><td>Lift and carry</td><td>The grasp is secure and the payload clears the table.</td><td>Plan the swept volume of arm, fingers and attached block.</td></tr>
+  <tr><td>Lower and release</td><td>The block fits in the tray at the chosen orientation.</td><td>Open, detach and use a fresh observation to verify placement.</td></tr>
+  </tbody></table></div>
+  <p>A side grasp may be easy to reach while putting a finger in the tray wall’s path during lowering. That later failure can send the search back to a top grasp. MoveIt Task Constructor’s published pick-and-place example generates grasp poses, computes inverse kinematics, connects stages and updates the planning scene as the object becomes attached. <a href="https://moveit.picknik.ai/main/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.html">MoveIt Task Constructor tutorial</a>.</p>
+</section>
+<section>
+  <h2>When is a motion feasible?</h2>
+  <p>Inverse kinematics (IK) finds joint configurations q whose forward kinematics give the requested gripper pose. For a two-link planar arm with 8 cm links and base at (0,0), the tray center (12,0) gives cos(q₂) = (12² − 8² − 8²)/(2 × 8 × 8) = 0.125. The two elbow configurations have q₂ ≈ ±82.8° and q₁ ≈ ∓41.4°. The gripper reaches the same point with two different link placements. A target at (17,0) exceeds the arm’s 16 cm reach.</p>
+  <p>Each candidate must meet joint limits and avoid collision along the whole path, including the payload. Joint speed and acceleration limits shape the time assigned to each segment. A collision-free goal by itself leaves the intervening motion unresolved. MoveIt exposes goal and path constraints, checks self-collision and attached objects, and can use OMPL for geometric planning. One example, RRT-Connect, grows search trees from the start and goal and tries to connect them through valid motion. <a href="https://moveit.picknik.ai/main/doc/concepts/motion_planning.html">MoveIt motion planning</a> · <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL’s RRT-Connect implementation</a>.</p>
+</section>
+<section class="demo" aria-labelledby="route-title">
+  <h2 id="route-title">Search a tabletop crossing</h2>
+  <p>The block center starts at (0,0). The tray is at (12,0). Each move goes 2 cm north, south, east or west. A red cross marks a forbidden grid position after allowing for the payload’s size. The search minimizes traveled centimeters plus a configurable penalty, measured in equivalent centimeters, for entering the upper lane (y &gt; 0).</p>
+  <div class="planning-controls"><label>Forbidden crossing at x = 6 cm
+    <select id="gate"><option value="none">Clear</option><option value="center" selected>Center only</option><option value="upper">Center and upper half</option><option value="lower">Center and lower half</option><option value="wall">Entire crossing</option></select></label>
+    <label>Upper lane entry cost<select id="fee"><option value="0">0 cm per step</option><option value="3">3 cm per step</option></select></label></div>
+  <figure><canvas id="route" role="img" aria-label="Top-down grid showing forbidden positions, the blue block, goal tray and computed route. The waypoint list follows."></canvas>
+  <figcaption>Blue square shows the block, green ring the tray, solid teal the planned path and fine gray the executed path. A shaded upper lane carries an extra cost when enabled.</figcaption></figure>
+  <div class="planning-actions"><button type="button" id="step">Execute first move</button><button type="button" id="reset">Reset crossing</button></div>
+  <p id="status" class="planning-status" role="status"></p><details><summary>Inspect the planned waypoints</summary><p id="waypoints"></p></details>
+  <p><strong>Try it.</strong> Clear the crossing. Predict the length, then block the center. With zero penalty the upper and lower detours are equally short. Add the upper lane cost and inspect the chosen route. After executing a move, block the entire crossing. What can the controller execute now?</p>
+  <p>This browser runs Dijkstra’s shortest-path search from the current block position on the displayed 35-node graph. Every step has a nonnegative cost. The algorithm repeatedly expands the least costly discovered route to an unvisited node until it reaches the tray or exhausts the reachable nodes. The forbidden cells are hard constraints. The lane cost ranks feasible routes. This simple grid represents center positions and omits the full arm geometry and dynamics.</p>
+</section>
+<section class="demo" aria-labelledby="mpc-title">
+  <h2 id="mpc-title">Replan from the latest measurement</h2>
+  <p>A model-predictive controller can solve a short-horizon problem repeatedly. Consider just the final horizontal approach. A candidate command can advance 0, 1 or 2 cm, with predicted motion x′ = x + u. For two commands, balance the squared terminal distance to the tray against movement effort in this illustrative objective.</p>
+  <p class="formula">J = (12 − x<sub>2</sub>)² + 0.1(u<sub>0</sub>² + u<sub>1</sub>²)</p>
+  <div class="planning-controls"><label>Measured starting center<select id="mpc-x"><option value="9">9 cm</option><option value="10">10 cm</option><option value="11">11 cm</option><option value="12">12 cm</option></select></label></div>
+  <p id="mpc-choice" role="status"></p>
+  <details><summary>See all nine command pairs ranked by cost</summary><div class="table-wrap"><table><thead><tr><th>Commands (cm)</th><th>End x (cm)</th><th>Cost (cm²)</th></tr></thead><tbody id="mpc-candidates"></tbody></table></div></details>
+  <p>Start at 9 cm. The chosen pair begins with +2 cm and predicts x = 11 cm after its first move. Suppose the sensor reports 10 cm. Select that measurement. The controller discards the old tail and solves a fresh two-step problem, now favoring two smaller corrections. This repeated solve is the receding-horizon idea. It requires a model and enough compute to finish before the next command is due. <a href="https://underactuated.mit.edu/trajopt.html">Tedrake, Trajectory Optimization, Model-Predictive Control</a>.</p>
+</section>
+<section>
+  <h2>Hand a timed reference to control</h2>
+  <p>A geometric plan is an ordered path. Add a clock to obtain target joint positions q*(t) and velocities. The controller compares them with encoder readings and commands the actuators to track the next setpoint. Small tracking errors can be corrected locally. A fallen block invalidates the task’s “holding” precondition and calls for a fresh state estimate and a new task decision. <a href="control.html">Continue to feedback control and runtime →</a></p>
+</section></main>
+<footer class="next"><a href="policy.html">← Policies &amp; VLA models</a><a href="../index.html#planning">Discuss this module</a><a href="control.html">Feedback control →</a></footer>
+</body></html>

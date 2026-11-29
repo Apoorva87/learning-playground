@@ -1,0 +1,35 @@
+.sitebar { display:flex; flex-wrap:wrap; gap:.4rem 1rem; justify-content:space-between; }
+.sitebar nav { display:flex; flex-wrap:wrap; gap:.25rem 1rem; }
+.sensor-demo { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:1.1rem; align-items:center; }
+.sensor-demo figure, .sensor-demo p { margin:.45rem 0; }
+.sensor-drawing { display:block; width:100%; height:auto; border:1px solid var(--edge); border-radius:7px; margin:0 0 .45rem; }
+.sensor-drawing text { fill:#25443c; font:14px Menlo, Consolas, monospace; }
+.sensor-drawing .plot-axis text { text-anchor:middle; }
+.sensor-controls label, .sensor-controls input { display:block; }
+.sensor-controls input, .fusion-controls input[type=range] { width:15rem; }
+.sensor-number { font-size:1.35rem; font-weight:650; font-variant-numeric:tabular-nums; }
+.sensor-contract, .sensor-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.sensor-contract div { border-top:2px solid var(--edge); }
+.sensor-values dd { font-size:1.4rem; font-variant-numeric:tabular-nums; font-weight:650; }
+.sensor-table { overflow:auto; }
+.sensor-table table { min-width:41rem; }
+.sensor-table th:first-child { width:15%; }
+.sensor-table th:nth-child(2) { width:36%; }
+.sensor-table th:nth-child(3) { width:14%; }
+.sensor-table caption { font-weight:650; text-align:left; }
+.sensor-defs dt { margin:.8rem 0 0; }
+.sensor-defs dd { margin:.1rem 0 .5rem; }
+.sensor-timing { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem 1rem; }
+.sensor-timing div { border-top:2px solid #688b8b; padding-top:.3rem; }
+.sensor-timing strong, .sensor-timing span { display:block; }
+.sensor-timing figcaption { grid-column:1/-1; }
+.fusion-controls { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+.fusion-controls label { font-weight:600; }
+#belief-plot { max-width:45rem; }
+@media (max-width:620px) {
+  .sensor-demo,.sensor-contract { grid-template-columns:1fr; gap:.35rem; }
+  .sensor-values { grid-template-columns:1fr; gap:.2rem; }
+  .sensor-values div { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; }
+  .sensor-values dt,.sensor-values dd { margin:0; }
+  .sensor-timing { grid-template-columns:1fr 1fr; }
+}

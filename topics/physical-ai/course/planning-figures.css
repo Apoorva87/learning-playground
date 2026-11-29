@@ -1,0 +1,5 @@
+.planning-controls,.planning-actions {display:flex;gap:.8rem 1.5rem;flex-wrap:wrap;margin:1rem 0}
+.planning-controls label {display:grid;gap:.3rem;font-weight:650}
+#route {display:block;width:100%;height:265px}
+.planning-status,#mpc-choice {min-height:2.7rem;font-variant-numeric:tabular-nums}
+#waypoints {overflow-wrap:anywhere}

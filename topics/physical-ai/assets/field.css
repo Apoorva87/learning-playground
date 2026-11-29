@@ -30,3 +30,13 @@ footer{border-top:1px solid var(--rule);border-bottom:0;justify-content:space-be
 
 .mode-line,#directions-count{color:var(--muted);font-size:.92rem;margin:.8rem 0}#directions-count{margin-bottom:1rem}
 .routes{display:grid;grid-template-columns:minmax(145px,.4fr) 1.6fr;gap:.4rem 1rem;max-width:88ch;margin:.85rem 0}.routes dt{font-weight:650}.routes dd{margin:0}@media(max-width:650px){.routes{display:block}.routes dt{margin-top:.65rem}}
+
+#coursework .starter-heading {margin-top:2.1rem;font-size:1.5rem}
+#reading-list {list-style:none;margin:1.1rem 0;padding:0;border-top:2px solid #81a4ad}
+#reading-list li {padding:.8rem .15rem;display:grid;grid-template-columns:8rem minmax(0,.95fr) minmax(0,1.25fr);gap:1rem;align-items:baseline;border-bottom:1px solid var(--rule)}
+#reading-list .depth {font-size:.84rem;color:var(--muted)}
+#reading-list .deep {color:#155e69;font-weight:700}
+#reading-list a {font-size:1.05rem;font-weight:650}
+#reading-list .description {color:var(--muted);font-size:.94rem}
+.lesson-entry {display:block;margin-top:1.2rem;font-weight:700}
+@media(max-width:680px){#reading-list li{grid-template-columns:1fr;gap:.15rem}}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-register="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is the blue block? · Physical AI</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+  body { background: #f6f4ec; color: #182d2c; }
+  main { max-width: 1056px; margin: auto; row-gap: 0; }
+  #lab-header { padding: 0; margin: 1.4rem 0 2rem; }
+  #lab-header h1 { max-width: 18ch; margin: .55rem 0; color: #192b28; font-size: clamp(2.6rem,6vw,5.4rem); letter-spacing: -.045em; line-height: 1.04; }
+  #lab-header p { max-width: 53ch; margin: 0; color: #334747; }
+  #lab-header .context, .panel-title { font: 600 .78rem/1.4 'IBM Plex Mono', Menlo, monospace; text-transform: uppercase; letter-spacing: .075em; }
+  main a { color: #174f51; text-underline-offset: .18em; }
+  .return-link { display: inline-block; margin-top: .5rem; }
+  .scenes { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .panel { min-width:0; }
+  .panel-title { display:block; padding:0 0 .55rem; }
+  svg.scene { width:100%; height:auto; display:block; border:1px solid #c1c6b8; border-radius:10px; }
+  .scene text { fill: #243c3a; font: 13px 'IBM Plex Mono', Menlo, monospace; }
+  .scene .annot { paint-order:stroke; stroke:#f4f2e8; stroke-width:4px; stroke-linejoin:round; }
+  .scene .hot { fill:#164c96; }
+  .scene .axis { fill:none; stroke:#788a7e; stroke-width:1; }
+  .scene .guide { fill:none; stroke:#697a76; stroke-dasharray:3 4; }
+  .scenes + .controls { margin-top:1.15rem; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; padding:.7rem 1rem; background:#ecefe6; border-radius:8px; }
+  .controls label { font-weight:600; }
+  .controls output { color:#18498b; font-weight:650; min-width:6ch; }
+  .controls input { min-width:7rem; width: min(16rem,65%); accent-color:#275e99; }
+  .plain-btn { border:1px solid #81938a; border-radius:5px; background:#fffdf6; padding:.4rem .75rem; color:#1c3937; font: inherit; cursor:pointer; }
+  .plain-btn:focus-visible, .controls input:focus-visible, input[type="radio"]:focus-visible { outline:3px solid #215187; outline-offset:3px; }
+  .readings { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin: 1.4rem 0 .8rem; }
+  .readings dt { color:#4a5e59; font-size:.85rem; }
+  .readings dd { color:#192f2e; font-variant-numeric:tabular-nums; font-weight:650; font-size:clamp(1rem,2.8vw,1.55rem); margin:0; }
+  .lab-figure { margin:1.3rem 0 1.7rem; padding:0; }
+  .lab-figure figcaption { color:#455a54; }
+  main section { margin-block:2.9rem; }
+  main section h2 { color:#1b312d; }
+  .reason { padding:.35rem 0; border-block:1px solid #bcc3b6; }
+  .reason summary { padding:.65rem 0; cursor:pointer; font-weight:650; }
+  .reason p { color:#32443e; }
+  .prompt { padding:0; margin:0 0 .8rem; border:0; }
+  .prompt legend { font-weight:600; }
+  .prompt label { display:inline-flex; align-items:center; margin:.8rem .85rem 0 0; gap:.35rem; }
+  .prompt input { accent-color:#215187; }
+  #result { min-height:1.55em; }
+  footer { border-top:1px solid #b9c0b5; padding-top:1rem; }
+  @media (max-width:650px) { .scenes { grid-template-columns:1fr; } .readings { grid-template-columns:1fr; gap:.4rem; } .readings div { display:flex; align-items:baseline; justify-content:space-between; gap:.4rem; } }
+  @media print { .controls, #challenge button { display:none; } }
+</style>
+</head>
+<body>
+<main>
+<a class="return-link" href="../../../../index.html#coursework">← Physical AI visual labs</a>
+<header id="lab-header">
+<p class="context">Body, sensors and perception</p>
+<h1>Where is the blue block?</h1>
+<p class="lead">The camera sees a pixel. The gripper needs a distance. Change the depth in the calculation and watch one pixel produce different reach targets.</p>
+</header>
+<figure class="lab-figure">
+<div class="scenes">
+<div class="panel">
+<span class="panel-title">Camera · detection overlay</span>
+<svg class="scene" viewBox="0 0 320 240" role="img" aria-label="The overhead camera detects the blue block at pixel 440, 180, to the right of and above the image center.">
+<defs><pattern id="sensor-grid" width="40" height="30" patternUnits="userSpaceOnUse"><path d="M40 0H0V30" fill="none" stroke="#ced5c8" stroke-width=".8"/></pattern></defs>
+<rect width="320" height="240" fill="#ebede2"/><rect width="320" height="240" fill="url(#sensor-grid)"/>
+<path class="axis" d="M12 15H60m-5 -3 5 3 -5 3M12 15V53m-3 -5 3 5 3 -5"/>
+<text x="64" y="20">+u</text><text x="19" y="55">+v</text>
+<path class="guide" d="M160 120H220V90"/><path d="M153 120H167M160 113V127" stroke="#294642" stroke-width="2"/>
+<text class="annot" x="62" y="143">(320, 240)</text><text class="annot" x="72" y="161">principal point</text>
+<rect x="210" y="80" width="20" height="20" fill="#437cca" stroke="#164c96" stroke-width="2"/>
+<path d="M207 85v-8h8m10 0h8v8m0 10v8h-8m-10 0h-8v-8" stroke="#173e72" fill="none"/>
+<circle cx="220" cy="90" r="2" fill="white"/>
+<text class="annot hot" x="181" y="61">(440, 180)</text>
+<text x="16" y="222">640 × 480 px</text>
+</svg></div>
+<div class="panel">
+<span class="panel-title">Table · overhead map</span>
+<svg id="map" class="scene" viewBox="0 0 320 240" role="img" aria-label="The gripper is at 100, 40 millimeters. The estimated block center is at 120, 60 millimeters.">
+<defs>
+<pattern id="table-grid" width="38" height="38" x="25" y="200" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#d6d9ca" stroke-width=".8"/></pattern>
+</defs>
+<rect width="320" height="240" fill="#f4f2e8"/><rect width="320" height="240" fill="url(#table-grid)"/>
+<path class="axis" d="M25 200H304m-5 -3 5 3 -5 3M25 200V16m-3 5 3 -5 3 5"/>
+<text x="31" y="22">+y</text><text x="279" y="220">+x</text>
+<rect x="52" y="47" width="72" height="45" rx="7" fill="#c9d3c1" stroke="#768b78"/><rect x="56" y="51" width="64" height="37" rx="6" fill="none" stroke="#91a38f"/><text x="71" y="74">tray</text>
+<path d="M25 200H215V124" stroke="#889389" fill="none" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="25" cy="200" r="6" fill="#4f6056"/><circle cx="215" cy="200" r="5" fill="#4f6056"/>
+<path d="M207 113v11h16v-11" stroke="#273e35" fill="none" stroke-width="3"/>
+<text class="annot" x="116" y="152">gripper</text>
+<rect x="243.5" y="76.5" width="19" height="19" fill="#d6e4f9" stroke="#164c96" stroke-width="2"/>
+<path d="M215 124L253 86" id="reach-line" stroke="#235797" fill="none" stroke-width="2" stroke-dasharray="4 4"/>
+<g id="estimate" transform="translate(253 86)" fill="none" stroke="#0f427b" stroke-width="2"><circle r="6"/><path d="M-10 0H-4M4 0H10M0 -10V-4M0 4V10"/></g>
+<text class="annot hot" x="203" y="54">blue block</text>
+<text x="29" y="220">base (0, 0)</text>
+</svg></div>
+</div>
+<div class="controls">
+<label for="depth">Assumed optical depth</label><input id="depth" type="range" min="300" max="640" step="10" value="600" aria-describedby="depth-help"><output for="depth" id="depth-read">600 mm</output>
+<button class="plain-btn" type="button" id="reset">Reset depth</button>
+</div>
+<dl class="readings">
+<div><dt>Estimated block (x, y)</dt><dd id="block-read">(120, 60) mm</dd></div>
+<div><dt>From gripper (Δx, Δy)</dt><dd id="reach-read">(+20, +20) mm</dd></div>
+<div><dt>Pixel error per axis</dt><dd id="uncertainty-read">±2 mm</dd></div>
+</dl>
+<figcaption id="depth-help">The crosshair is the estimate. The blue square marks the block center in this illustrative scene. Moving the slider changes the assumed depth while the camera image and the arm stay fixed.</figcaption>
+</figure>
+<section aria-labelledby="math">
+<h2 id="math">From pixel to reach</h2>
+<p>The camera looks straight down from 640 mm above the table. The block is 40 mm tall, so its top face is 600 mm from the camera. Its detected center is 120 px right and 60 px above the principal point. Both focal lengths are 600 px.</p>
+<p>At that depth, each pixel spans 600 mm ÷ 600 px = 1 mm/px on the top face. The block is therefore <strong>120 mm right and 60 mm up</strong> on the table map.</p>
+<details class="reason"><summary>Follow the signs and units for the current depth</summary>
+<p>Subtract the principal point. Image v increases down the picture. In our table frame x points right, y points up the page, and z points up from the table. The camera looks down along its optical axis, directly over the arm base.</p>
+<p id="calculation">x = (440 − 320) × 600 / 600 = 120 mm.<br>y = −(180 − 240) × 600 / 600 = 60 mm.</p>
+<p>The camera and encoder samples share the example timestamp t = 0.20 s. The gripper’s two horizontal links measure 100 mm and 40 mm. The example encoders report 0° at the base and +90° at the elbow, so the first link points along +x and the second along +y. Their tip is at (100, 40) mm. Subtract that tip from the estimated block position to get the displayed reach in the table plane.</p>
+</details>
+<details class="reason"><summary>How sure is that estimate?</summary>
+<p>Assume a center-detection error bounded by ±2 px independently on each axis. Multiplying each bound by depth / focal length gives the per-axis bound. The display rounds this bound up to the next hundredth of a millimeter when needed. It covers pixel error alone, conditional on the chosen depth and exact calibration.</p>
+<p>The actual top-face depth in the example is 600 mm. If the estimator uses the 640 mm distance to the tabletop, the same pixel gives (128, 64) mm. That systematic shift is (8, 4) mm even with a perfect detector.</p>
+<p>This calculation assumes a rectified image, aligned horizontal axes, synchronized readings and an unobstructed block. A camera mounted at an angle needs its calibrated rotation and translation to intersect the pixel ray with the top-face plane. A grasp also needs height, wrist orientation and gripper clearance.</p>
+</details>
+</section>
+<section id="challenge" aria-labelledby="predict">
+<h2 id="predict">Predict the miss</h2>
+<form id="quiz">
+<fieldset class="prompt"><legend>The estimator uses 300 mm for the same pixel. Which table position will it report?</legend>
+<label><input type="radio" name="answer" value="near">(60, 30) mm</label>
+<label><input type="radio" name="answer" value="same">(120, 60) mm</label>
+<label><input type="radio" name="answer" value="flip">(60, −30) mm</label>
+</fieldset>
+<button class="plain-btn" type="submit">Check prediction</button>
+</form>
+<p id="result" role="status" aria-live="polite"></p>
+</section>
+<footer>
+<p>Camera geometry follows the distortion-free pinhole equations. All dimensions, detections and encoder readings here are illustrative. The page calculates coordinates in your browser. <a href="https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html">OpenCV camera calibration and 3D reconstruction</a></p>
+<p>Which helped you locate the block, the two maps or the signed calculation? <a href="../../../../index.html#state">Leave feedback on perception</a></p>
+<p><a href="../../../../index.html#coursework">Back to visual labs</a> · <a href="notes.md">Run notes</a> · <a href="../../../../../../tools/visual-explainer/LICENSE">Visual Explainer license</a></p>
+</footer></main>
+<script>
+const byId = (id) => document.getElementById(id)
+const depthInput = byId('depth')
+const format = (value) => String(Number(value.toFixed(2)))
+const signed = (value) => value > 0 ? '+' + format(value) : format(value).replace('-', '−')
+function estimateAt(depth) {
+  const mmPerPixel = depth / 600
+  const x = (440 - 320) * mmPerPixel
+  const y = -(180 - 240) * mmPerPixel
+  return { x, y, dx: x - 100, dy: y - 40, bound: Math.ceil(2 * depth * 100 / 600) / 100 }
+}
+function render() {
+  const depth = Number(depthInput.value)
+  const { x, y, dx, dy, bound } = estimateAt(depth)
+  const mapX = 25 + 1.9 * x
+  const mapY = 200 - 1.9 * y
+  byId('depth-read').textContent = depth + ' mm'
+  byId('block-read').textContent = '(' + format(x) + ', ' + format(y) + ') mm'
+  byId('reach-read').textContent = '(' + signed(dx) + ', ' + signed(dy) + ') mm'
+  byId('uncertainty-read').textContent = '±' + format(bound) + ' mm'
+  byId('estimate').setAttribute('transform', 'translate(' + mapX + ' ' + mapY + ')')
+  byId('reach-line').setAttribute('d', 'M215 124L' + mapX + ' ' + mapY)
+  byId('map').setAttribute('aria-label', 'The gripper is at 100, 40 millimeters. The estimated block center is at ' + format(x) + ', ' + format(y) + ' millimeters.')
+  byId('calculation').replaceChildren('x = (440 − 320) × ' + depth + ' / 600 = ' + format(x) + ' mm.', document.createElement('br'), 'y = −(180 − 240) × ' + depth + ' / 600 = ' + format(y) + ' mm.')
+}
+depthInput.addEventListener('input', render)
+byId('reset').addEventListener('click', () => { depthInput.value = 600; render() })
+byId('quiz').addEventListener('submit', (event) => {
+  event.preventDefault()
+  const choice = new FormData(event.currentTarget).get('answer')
+  if (!choice) {
+    byId('result').textContent = 'Choose a position first.'
+    return
+  }
+  depthInput.value = 300
+  render()
+  const feedback = {
+    near: 'Correct. Halving depth halves each table displacement from the camera axis.',
+    same: 'The pixel stays fixed. Halving its assumed depth halves both table offsets.',
+    flip: 'The sign follows the frame axes. A shorter depth moves the estimate closer to the origin on the same side.'
+  }
+  byId('result').textContent = feedback[choice] + ' The estimate lands at (60, 30) mm, so the arm would reach 60 mm short in x and 30 mm short in y.'
+})
+render()
+</script>
+</body></html>

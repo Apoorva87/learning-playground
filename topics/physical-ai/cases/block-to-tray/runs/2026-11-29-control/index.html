@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recover from a nudge · Physical AI</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<main>
+  <nav><a href="../../../../index.html#coursework">← Physical AI field guide</a></nav>
+  <header>
+    <p class="overline">Block to tray · Control lab</p>
+    <h1>Recover from a nudge</h1>
+    <p class="intro">Two arms carry a blue block toward identical trays. Both follow the same plan until a sideways push moves them off course. Which arm will be aligned when it is time to release?</p>
+  </header>
+  <section class="bench" aria-labelledby="bench-title">
+    <div class="bench-head"><h2 id="bench-title">Across the table</h2><span id="time">Tick 3 of 8</span></div>
+    <p>The plan moves the block center 2 cm per tick from 0 to 12 cm, then holds for two ticks. The push arrives just after the third movement. Both runs feel the same push.</p>
+    <div class="workspace">
+      <div class="station">
+        <div class="lane-head"><strong>Open loop</strong><span id="open-value"></span></div>
+        <div class="rail" aria-hidden="true"><div class="tray"></div><div class="target"></div><div id="open-block" class="payload"></div></div>
+        <div class="lane-head"><strong>With feedback</strong><span id="closed-value"></span></div>
+        <div class="rail" aria-hidden="true"><div class="tray"></div><div class="target"></div><div id="closed-block" class="payload"></div></div>
+        <div class="key"><span><i class="cube"></i>Block center</span><span><i class="marker"></i>Planned center</span><span><i class="dish"></i>Tray at 12 cm</span></div>
+      </div>
+      <div class="settings">
+        <label for="nudge">Sideways push <output for="nudge" id="nudge-value"></output></label>
+        <input id="nudge" type="range" min="-4" max="4" step="1" value="4">
+        <div class="ends"><span>−4 cm</span><span>+4 cm</span></div>
+        <label for="gain">Feedback gain <output for="gain" id="gain-value"></output></label>
+        <input id="gain" type="range" min="0" max="1" step=".25" value=".5">
+        <div class="ends"><span>Ignore error</span><span>Correct it all</span></div>
+      </div>
+    </div>
+    <div class="timeline">
+      <button id="back" type="button" aria-label="Previous tick">←</button>
+      <label for="tick">Inspect tick</label><input id="tick" type="range" min="0" max="8" value="3">
+      <button id="next" type="button" aria-label="Next tick">→</button>
+    </div>
+    <p id="narration" class="narration"></p>
+  </section>
+  <div class="columns">
+    <section aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Read the trace</h2>
+      <p>Each dot marks the measured block center at a tick. The dashed line shows all planned positions. Advance one tick to see how each command changes the trace.</p>
+      <div class="key chart-key"><span><i class="line open"></i>Open loop</span><span><i class="line closed"></i>With feedback</span><span><i class="line plan"></i>Plan</span></div>
+      <canvas id="chart" width="540" height="260" role="img" aria-label="Measured positions across ticks. The table below lists the displayed data."></canvas>
+      <details><summary>Read the plotted values</summary>
+        <table><caption>Position in centimeters</caption><thead><tr><th>Tick</th><th>Plan</th><th>Open</th><th>Feedback</th></tr></thead><tbody id="samples"></tbody></table>
+      </details>
+    </section>
+    <section aria-labelledby="math-heading">
+      <h2 id="math-heading">Choose the next move</h2>
+      <p>The plan supplies a displacement, Δr. A sensor measures the block center, x. Subtract its position from the current planned position, r, to find the signed error.</p>
+      <div class="math"><div>e = r − x</div><div>open command = Δr</div><div>feedback command = Δr + K × e</div></div>
+      <p id="calculation"></p>
+    </section>
+  </div>
+  <section class="prediction" aria-labelledby="prediction-heading">
+    <p class="overline">Prediction check</p>
+    <h2 id="prediction-heading">Who can release at tick 8?</h2>
+    <p>Count a placement as aligned when the block center finishes within 0.5 cm of the tray center. Use the current push and gain to predict the outcome.</p>
+    <form id="predict"><fieldset><legend>Choose an outcome</legend>
+      <label><input type="radio" name="answer" value="open" required>Open loop only</label>
+      <label><input type="radio" name="answer" value="feedback">Feedback only</label>
+      <label><input type="radio" name="answer" value="both">Both</label>
+      <label><input type="radio" name="answer" value="neither">Neither</label>
+    </fieldset><button type="submit">Check prediction</button></form>
+    <p id="result" role="status"></p>
+  </section>
+  <section class="transfer"><h2>From a trace to a test</h2>
+    <p>Try a +4 cm push with a gain of 0.25. Then use 0.5. In both runs the feedback arm moves toward the target. What determines whether it gets close enough <em>by the deadline</em>?</p>
+    <p>This model covers the horizontal carry after grasping and before lowering. It assumes perfect position sensing, instantaneous displacement and a secure grasp. On a physical arm, measure the block’s final resting position after release and check for contact along the path. A centered gripper alone cannot tell you that the block stayed in the tray.</p>
+  </section>
+  <footer><p>The feedback term follows the position-error and feedforward construction in Lynch and Park. The distances, ticks and perturbation come from this browser exercise. <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-3-motion-control-with-velocity-inputs-part-2-of-3/">Modern Robotics, §11.3</a></p>
+  <a href="../../../../index.html#control">Comment on the control lesson</a> · <a href="../../../../index.html#coursework">Return to the field guide ↑</a></footer>
+</main>
+</body>
+</html>

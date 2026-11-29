@@ -1,0 +1,29 @@
+{
+  "revision": "c8f03f48af692657d3060c19588038c7220e9af9",
+  "vocab_size": 32000,
+  "start_x_cm": 10,
+  "example_percentiles_cm": [
+    -2,
+    2
+  ],
+  "samples": [
+    {
+      "token": 31808,
+      "normalized": 0.5019607843137255,
+      "delta_cm": 1.003921568627451,
+      "next_x_cm": 11.003921568627451
+    },
+    {
+      "token": 31872,
+      "normalized": 0.0,
+      "delta_cm": 0.0,
+      "next_x_cm": 10.0
+    },
+    {
+      "token": 31936,
+      "normalized": -0.5019607843137255,
+      "delta_cm": -1.003921568627451,
+      "next_x_cm": 8.996078431372549
+    }
+  ]
+}

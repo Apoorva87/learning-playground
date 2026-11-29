@@ -18,6 +18,8 @@
 
 **Physical AI coursework, November 29, 2026.** The learner chose deep dives on state estimation, world models, policies and planning, with explicit links to neighboring stages. They chose technical overviews of sensor data and interfaces (including ADAS), runtime timing, training environments and deployment requirements. Course drafts and feedback stay local during development. [Course and local notebook instructions](topics/physical-ai/README.md)
 
+**Physical AI visual learning, November 29, 2026.** The learner found the first coursework insufficiently visual, particularly around computationally intensive models. They want a continuous story with Next between spacious pages, interactive architecture drawings, and more depth on generative perception, planning and learned safety monitors. [Illustrated course](topics/physical-ai/course/body.html?step=0)
+
 | Date | Learning task | Tool or component | What I would use and why | Trial |
 | --- | --- | --- | --- | --- |
 | Nov 24, 2026 | Learning KV caches | DeepTutor | One of my favorites so far. | [Trial](topics/how-transformers-remember/cases/one-more-token/runs/2026-11-24-deeptutor/notes.md) |

@@ -1,0 +1,82 @@
+<!doctype html><html lang="en" data-register="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inside Marigold · Interactive architecture</title><link rel="stylesheet" href="data:text/css," data-ve-kit>
+<style>
+.js-motion #trace > figure {opacity:1;transform:none;transition:none}
+:root{color-scheme:light}html,body{margin:0;padding:0;background:#f2f5ed;color:#1c3830}body{font:16px/1.4 'Avenir Next',Arial,sans-serif}main#trace{display:block;width:100%;max-width:none;padding:clamp(12px,2.1vw,24px);margin:0}#trace figure{margin:0;padding:0;display:block}#trace p,#trace figcaption{max-width:none;margin:.4rem 0;color:#253d37}#trace button{font:inherit;color:#18443f;background:#fbfcf8;border:1px solid #9caea0;border-radius:6px;padding:.36rem .6rem;cursor:pointer}#trace button[aria-pressed=true]{background:#26594f;color:white;border-color:#26594f}#trace button:focus-visible,#trace input:focus-visible{outline:3px solid #a9571e;outline-offset:2px}
+#stages{display:flex;flex-wrap:wrap;gap:.35rem;margin:.15rem 0 .9rem}.trace-content{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(13rem,1fr);gap:1rem;align-items:center}.visual{min-width:0}.visual canvas{display:block;width:100%;height:auto;aspect-ratio:540/285;background:#fffdf4;border:1px solid #b6c6b7;border-radius:9px}.stage-text h2{font:600 clamp(1.28rem,3.2vw,1.9rem)/1.12 Georgia,serif;margin:0 0 .85rem;color:#1b4036}.stage-text .tensor{font:600 .86rem/1.5 Menlo,monospace;overflow-wrap:anywhere;color:#174f65}.stage-text p{font-size:.99rem}.controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding-top:.6rem}.controls label{margin-left:auto;font-size:.94rem}#trace input{accent-color:#205a50}#trace button:disabled{opacity:.4;cursor:default}#trace figcaption{font-size:.86rem;color:#52645b;padding:.45rem 0 0;margin:0;border:none}body>[id^="ve-"],body>.ve-dock,.ve-comment-dock{display:none!important}
+@media(max-width:690px){.trace-content{grid-template-columns:1fr;gap:.6rem}.controls label{margin-left:0}#trace{font-size:15px}.stage-text p{font-size:.96rem}.visual canvas{max-height:280px;object-fit:contain}}
+</style></head><body><main id="trace"><figure><div id="stages" role="group" aria-label="Inspect the six architecture stages">
+<button type="button" aria-pressed="true">1 · RGB</button><button type="button" aria-pressed="false">2 · Encode</button><button type="button" aria-pressed="false">3 · Join</button><button type="button" aria-pressed="false">4 · U-Net</button><button type="button" aria-pressed="false">5 · Update</button><button type="button" aria-pressed="false">6 · Decode</button></div>
+<div class="trace-content"><div class="visual"><canvas id="picture" width="1080" height="570" role="img" aria-label="A blue block lying on the table with an open gripper above it."></canvas></div><div aria-live="polite" class="stage-text"><h2 id="stage-title">Read the visible surfaces</h2><p class="tensor" id="shapes">RGB image [1, 3, 512, 768]</p><p id="op">Channels-first RGB supplies color and boundaries. The image provides one observation of the scene.</p><p id="detail"></p></div></div>
+<div class="controls"><button type="button" id="back">← Back</button><button type="button" id="next">Next →</button><label><input id="covered" type="checkbox"> Gripper covers the block</label></div>
+<figcaption>Architecture from the v1.0 checkpoint. The scene, latent textures and refinement sequence are authored illustrations. Tensor dimensions follow the selected input size.</figcaption></figure></main>
+<script>
+const el = id => document.getElementById(id)
+const stageInfo = [
+ ['Read the visible surfaces','RGB image [1, 3, 512, 768]','Reorder RGB into channels first and scale pixel intensities to [−1, 1]. The image contains the table, the blue block and the gripper.','Cover the block to see which surface now occupies its camera pixels.'],
+ ['Compress the image once per trajectory','RGB → zᵣ [1, 4, 64, 96]','The frozen variational autoencoder reduces each spatial axis by eight. Its encoder and 1×1 projection produce mean and log-variance channels.','Take the four means and multiply by 0.18215. This image condition is reused at every denoising step.'],
+ ['Join the image and the depth hypothesis','[1, 4, 64, 96] + [1, 4, 64, 96] → [1, 8, 64, 96]','Initialize four depth channels with Gaussian noise. At each latent location, append four current depth values after the four fixed image values.','The initial depth sample changes across inference trajectories. Both halves enter the same first convolution.'],
+ ['Predict a denoising direction','8 channels → 320 → 640 → 1280 → 1280 → 4 channels','Residual blocks mix local features. Downsampling gathers scene context. Skip connections carry spatial detail back to corresponding upsampling blocks.','The timestep embedding tells the network the noise level. Its inherited cross-attention receives the encoding of an empty string. The output has four channels.'],
+ ['Let the scheduler revise the depth latent','zₜ, v̂, t → zₜ′ [1, 4, 64, 96]','The checkpoint predicts diffusion velocity v. DDIM uses v and the current latent to estimate the clean latent and noise, then mixes them at the next noise level.','The next pass keeps the image channels fixed and substitutes the revised depth channels. Ten steps mean ten U-Net sample evaluations for one trajectory.'],
+ ['Decode a relative depth for each visible pixel','[1, 4, 64, 96] → [1, 3, 512, 768] → [1, 1, 512, 768]','Undo latent scaling, decode the final latent, and average the decoder’s three channels. Postprocessing yields relative depth on the output pixel grid.','The darker block is closer than the table in this illustration. Two independent metric anchors can supply scale and shift.']
+]
+let stage = 0
+const stageButtons = [...document.querySelectorAll('#stages button')]
+const ctx = el('picture').getContext('2d')
+const colors = {ink:'#21463c', muted:'#556e60', blue:'#286f9e', sage:'#77a795', gold:'#bc8848'}
+function rect(x,y,w,h,fill) { ctx.fillStyle=fill;ctx.fillRect(x,y,w,h) }
+function line(x1,y1,x2,y2,color,width=2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function label(x,y,value,align='left',size=18,color=colors.ink){ctx.font='600 '+size+'px Arial';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(value,x,y)}
+function arrow(x1,x2,y){line(x1,y,x2,y,colors.ink,2.5);line(x2-6,y-5,x2,y,colors.ink,2.5);line(x2-6,y+5,x2,y,colors.ink,2.5)}
+function noise(x,y){const v=Math.sin((x+1)*13.751+(y+1)*78.134)*43758.545;return v-Math.floor(v)}
+function field(x,y,w,h,mode,n=0) {
+ const cols=36, rows=24, covered=el('covered').checked
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const a=i/cols,b=j/rows
+   const block=a>.31 && a<.51 && b>.39 && b<.66
+   const tray=a>.68&&a<.94&&b>.27&&b<.74
+   const rim=tray&&(a<.73||a>.88||b<.34||b>.67)
+   const armX=covered?.41:.17
+   const finger=Math.abs(a-armX)<.09 && b<.43 || Math.abs(a-armX)<.10 && b<(covered?.70:.63) && (covered||Math.abs(a-armX)>.045)
+   let d=finger?.18:block?.47:rim?.63:tray?.76:.85
+   const rgb=finger?'#42574f':block?'#3e85bf':rim?'#84998b':tray?'#b7c5ae':'#dddfc9'
+   let color=rgb
+   if(mode==='depth'||mode==='noisy'||mode==='feature'){
+     if(mode==='feature')d=(d*.42+.35*noise((i>>2)+n*7,j>>2)+.15*Math.cos(a*9+n))
+     if(mode==='noisy')d=(1-n)*noise(i,j)+n*d
+     d=Math.max(0,Math.min(1,d));const shade=Math.round(25+d*220)
+     color=mode==='feature'?'rgb('+Math.round(shade*.78)+','+shade+','+Math.round(shade*.92)+')':'rgb('+shade+','+shade+','+shade+')'
+   }
+   rect(x+i*w/cols,y+j*h/rows,Math.ceil(w/cols),Math.ceil(h/rows),color)
+ }
+ ctx.strokeStyle='#8da497';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)
+}
+function planes(x,y,w,h,feature){
+ for(let k=3;k>=0;k--){const offset=k*7;field(x+offset,y-offset,w,h,feature?'feature':'noisy',feature?k:0)}
+}
+function draw(){
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,540,285);rect(0,0,540,285,'#fbfcf5')
+ if(stage===0){field(70,27,400,211,'rgb');label(270,266,'Observed RGB frame','center')}
+ if(stage===1){field(22,74,171,115,'rgb');arrow(206,261,133);planes(287,82,179,107,true);label(107,220,'512 × 768','center');label(385,220,'4 × 64 × 96','center')}
+ if(stage===2){planes(21,80,104,79,true);planes(166,80,104,79,false);label(145,131,'+','center',24);arrow(303,343,126);for(let k=7;k>=0;k--){rect(350+k*5,86-k*4,104,78,k<4?'#80ad97':'#abb1b8');ctx.strokeStyle='#4e695f';ctx.strokeRect(350+k*5,86-k*4,104,78)}label(78,203,'RGB · 4','center');label(224,203,'Depth · 4','center');label(416,203,'Joined · 8','center')}
+ if(stage===3){const blocks=[[16,55,65,50,'320'],[92,96,65,46,'640'],[168,137,65,42,'1280'],[244,178,65,40,'1280'],[320,137,55,42,'1280'],[387,96,55,46,'640'],[454,55,62,50,'320']];for(let i=0;i<3;i++){const l=blocks[i],r=blocks[6-i];const sy=25+i*40;ctx.setLineDash([4,4]);line(l[0]+l[2]/2,sy,r[0]+r[2]/2,sy,'#a46e34');line(l[0]+l[2]/2,sy,l[0]+l[2]/2,l[1],'#a46e34');line(r[0]+r[2]/2,sy,r[0]+r[2]/2,r[1],'#a46e34');ctx.setLineDash([])}blocks.forEach(([x,y,w,h,v],i)=>{rect(x,y,w,h,i===3?'#396a65':i<3?'#a8c7b4':'#b5cbd5');label(x+w/2,y+h/2+5,v,'center',16,i===3?'white':colors.ink);if(i<6){const b=blocks[i+1];line(x+w,y+h/2,b[0],b[1]+b[3]/2,colors.ink)}});label(270,247,'Channel widths · skip features cross the U','center',17)}
+ if(stage===4){[.03,.52,.90].forEach((n,i)=>{field(14+i*181,70,145,104,'noisy',n);label(86+i*181,207,['Noisy','Intermediate','Refined'][i],'center',17);if(i<2)arrow(163+i*181,185+i*181,124)});label(269,248,'Same image condition at every step','center',17)}
+ if(stage===5){field(16,47,218,149,'rgb');arrow(240,289,125);field(300,47,218,149,'depth');label(125,227,'Observed surfaces','center');label(408,227,'Relative depth','center');label(408,253,'Dark = nearer','center',16)}
+}
+function update(){
+ const stageData=stageInfo[stage], covered=el('covered').checked
+ el('stage-title').textContent=stageData[0];el('shapes').textContent=stageData[1];el('op').textContent=stageData[2]
+ el('detail').textContent=covered&&stage===5?'The covered pixels now describe the gripper surface. Retain the hidden block as a tracked hypothesis with growing uncertainty.':stageData[3]
+ el('picture').setAttribute('aria-label',stageData[0]+'. '+(covered?'The gripper overlaps the block. ':'The block is visible. ')+stageData[1])
+ stageButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===stage)))
+ el('back').disabled=stage===0;el('next').disabled=stage===5;draw();reportSize()
+}
+function reportSize(){if(window.parent!==window)window.parent.postMessage({kind:'marigold-figure-height',height:Math.ceil(el('trace').getBoundingClientRect().height+4)},'*')}
+stageButtons.forEach((button,i)=>button.addEventListener('click',()=>{stage=i;update()}))
+el('back').addEventListener('click',()=>{stage=Math.max(0,stage-1);update()})
+el('next').addEventListener('click',()=>{stage=Math.min(5,stage+1);update()})
+el('covered').addEventListener('change',update)
+window.addEventListener('resize',reportSize)
+window.addEventListener('message',e=>{if(e.source===window.parent&&e.data==='marigold-size-request')reportSize()})
+new ResizeObserver(reportSize).observe(el('trace'))
+update()
+</script></body></html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How fast must a robot react? · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="runtime.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How fast must a robot react? · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="runtime.css"><link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="story-labs.js"></script><script defer src="reader.js"></script></head>
 <body><header><a href="../index.html#coursework">Physical AI coursework</a></header><main>
 <p class="kicker">Technical overview · Runtime and feedback control</p>
 <h1>How fast must a robot react?</h1>
@@ -7,6 +7,7 @@
 <section><h2>Two loops share one arm</h2>
 <p>The outer loop chooses <em>where to go</em>. A policy can output a gripper displacement. A motion planner can output joint positions and velocities indexed by time. A pose target typically needs a kinematic conversion before a joint controller can track it. The interface must name the frame, units, timestamp and validity interval. <a href="planning.html">Follow the planner’s output</a>.</p>
 <p>The inner loop reads the joints, looks up the desired position for this instant, computes a correction and writes a command to the drive. Fresh encoders can reveal a joint tracking error between two camera frames. If the block slips inside the gripper while the joints stay on target, a camera or contact sensor must reveal the mistake. <a href="body.html">Inspect the sensor signals</a>.</p>
+<figure class="story-instrument" data-instrument="servo"><label>Outer-loop target period <select><option value="5">5 ms</option><option value="10">10 ms</option></select></label><canvas width="640" height="205" role="img" aria-label="Outer-loop target period"></canvas><figcaption><output aria-live="polite"></output></figcaption></figure>
 <p class="formula">Joint position error = desired angle − measured angle<br>Example velocity command = planned velocity + gain × position error</p>
 <p>At a desired 0.50 rad and a measured 0.48 rad, a gain of 4 s⁻¹ contributes +0.08 rad/s to the planned velocity. This one-axis arithmetic explains the feedback term. A real controller also needs actuator limits, dynamics and the command interface of its drive. <a href="../cases/block-to-tray/runs/2026-11-29-control/index.html">Nudge the simulated arm and trace its corrections</a>.</p></section>
 <section><h2>Follow the age of one image</h2>

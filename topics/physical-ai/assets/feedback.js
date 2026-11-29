@@ -2,6 +2,11 @@
   const key = 'physical-ai-field-notes-v1';
   const localHost = ['127.0.0.1','localhost'].includes(location.hostname) && location.protocol === 'http:';
   const api = '/api/physical-ai/notes';
+  const params = new URLSearchParams(location.search);
+  const sceneChapter = window.physicalStory?.find(c=>c.id===params.get('lesson'));
+  const sceneIndex = Number(params.get('page'));
+  const hasScene = params.has('page') && Number.isInteger(sceneIndex) && sceneIndex>=0 && sceneIndex<100;
+
   const depths = ['Open','Overview','Go deeper','Skip'];
   const forms = new Map();
   let entries = [], mode = 'browser', initialized = false, revision = 0;
@@ -48,6 +53,13 @@
   function makeForm(section, host) {
     const form=element('form','','note-form');
     let select;
+    const contextual = hasScene && sceneChapter?.section===section;
+    const contextLabel = contextual ? sceneChapter.title+' · page '+(sceneIndex+1) : '';
+    if(contextual){
+      const ref=element('p','This note refers to '+contextLabel+'. ');
+      const back=element('a','Return to reading');back.href='course/'+sceneChapter.id+'.html?step='+sceneIndex;
+      ref.append(back);form.append(ref);
+    }
     if(section!=='general') {
       const label=element('label','Depth for '+sectionTitles[section]);
       select=element('select');
@@ -55,7 +67,7 @@
       label.append(select);form.append(label);
     }
     const label=element('label',section==='general'?'Message about the whole course':'Question or comment for this section');
-    const message=element('textarea');message.maxLength=5000;message.rows=2;message.required=section==='general';label.append(message);
+    const message=element('textarea');message.maxLength=5000-(contextual?contextLabel.length+3:0);message.rows=2;message.required=section==='general';label.append(message);
     const button=element('button',section==='general'?'Save message':'Save direction');button.type='submit';button.disabled=true;
     const status=element('p','','form-status');status.setAttribute('role','status');
     const history=element('div');
@@ -66,7 +78,7 @@
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       if(state.saving || !initialized) return;
-      const note=state.pending || {id:crypto.randomUUID(),section,depth:select?select.value:'Open',message:message.value.trim(),author:'Learner',saved:new Date().toISOString()};
+      const note=state.pending || {id:crypto.randomUUID(),section,depth:select?select.value:'Open',message:(contextual?'['+contextLabel+']\n':'')+message.value.trim(),author:'Learner',saved:new Date().toISOString()};
       if(section==='general' && !note.message){status.textContent='Write a message first.';return;}
       state.pending=note;state.saving=true;button.disabled=true;message.readOnly=true;if(select) select.disabled=true;
       try {

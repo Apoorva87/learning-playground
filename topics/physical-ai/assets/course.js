@@ -85,7 +85,8 @@ function revealAnchor() {
 }
 revealAnchor();window.addEventListener('hashchange',revealAnchor);
 
-// Update the published milestones and lab links without interrupting an open editor.
+// Compare source snapshots so rendered diagrams never count as course edits.
+const courseSnapshots = new Map(['#milestones','#coursework'].map(selector=>[selector,document.querySelector(selector).innerHTML]));
 async function refreshCourse() {
   if (location.protocol === 'file:' || document.hidden) return;
   try {
@@ -94,7 +95,10 @@ async function refreshCourse() {
     const latest = new DOMParser().parseFromString(await response.text(),'text/html');
     for (const selector of ['#milestones','#coursework']) {
       const before = document.querySelector(selector), after = latest.querySelector(selector);
-      if (after && before.innerHTML !== after.innerHTML) before.replaceChildren(...after.childNodes);
+      if (after && courseSnapshots.get(selector)!==after.innerHTML) {
+        courseSnapshots.set(selector,after.innerHTML);
+        before.replaceChildren(...after.childNodes);
+      }
     }
   } catch { /* Keep the last published course state visible while offline. */ }
 }

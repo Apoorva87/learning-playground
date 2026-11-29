@@ -15,3 +15,7 @@ Each starter lab takes a different slice of this case. Their inputs are illustra
 Describe the inputs and outputs of the major components, distinguish a model that predicts from a policy that acts, and explain how the physical result feeds the next decision. Use the HTML learning map to select depth, ask a question, or skip a section. Detailed follow-on lessons should start from these directions.
 
 [Learning map and feedback](../../index.html#map)
+
+## Illustrated revision
+
+The learner asked for a connected, paged story, substantially more interactive visuals and dedicated architecture lessons on computationally intensive models, including generative perception, planning and failure monitoring. Use the same block-to-tray story as context. Preserve separate model inputs and results so an illustrative scenario never appears to be a joint hardware rollout. See the [playable reading sequence](../../course/body.html?step=0) and [model study records](../../README.md#illustrated-model-studies).

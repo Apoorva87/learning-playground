@@ -1,0 +1,31 @@
+.diff-stage,.diff-architecture,.diff-measure {border:1px solid #b5cbd0;border-radius:12px;background:white;padding:clamp(14px,2.8vw,28px)}
+.diff-stage {margin-top:1.3rem}
+.diff-heading {display:flex;justify-content:space-between;gap:.7rem;align-items:baseline;flex-wrap:wrap}
+.diff-heading h2,.diff-architecture h3,.diff-measure h3 {margin:0}
+.diff-heading p,.diff-small {font-size:.84rem;color:#47626a}
+.diff-heading p {margin:0}
+.diff-choices,.diff-steps {display:flex;align-items:center;gap:.5rem 1.2rem;flex-wrap:wrap;margin:1rem 0}
+.diff-choices label {display:grid;gap:.2rem;font-size:.85rem;font-weight:700}
+.diff-choices select {font-weight:550}
+.diff-plot {border:1px solid #cfdddc;background:#edf3ee;border-radius:9px;overflow:hidden}
+.diff-plot figcaption {padding:8px 12px;background:#f7faf7;border-top:1px solid #c6d6d2}
+#diff-route,#diff-net {display:block;width:100%;height:clamp(250px,34vw,360px)}
+.diff-knobs {display:grid;grid-template-columns:minmax(17ch,1fr) minmax(9rem,2fr);gap:.45rem 1rem;align-items:center}
+.diff-knobs label {font-weight:600;font-size:.9rem}
+.diff-knobs output {font-variant-numeric:tabular-nums;color:#155287}
+.diff-knobs input {width:100%}
+.diff-readout,.diff-shape {background:#edf3f4;color:#143c48;border-radius:5px;padding:.6rem .8rem;font:600 .9rem/1.5 ui-monospace,monospace}
+#diff-clear {margin-bottom:0;font-size:.93rem}
+.diff-steps {gap:.45rem;margin-top:0}
+.diff-steps button {font-size:.88rem}
+.diff-steps button[aria-pressed=true] {color:white;background:#14596c;border-color:#14596c}
+.diff-architecture figure {background:#eff5f6;border-radius:7px;overflow:hidden}
+#diff-net {height:230px}
+.diff-panel p {margin:.6rem 0 0}
+.diff-panel {min-height:9rem}
+.diff-bar {display:grid;grid-template-columns:minmax(14ch,1.05fr) minmax(4rem,1.6fr) minmax(7ch,.55fr);gap:.7rem;align-items:center;margin:.5rem 0;font-size:.92rem}
+.diff-bar b {font-variant-numeric:tabular-nums;font-size:.85rem;text-align:right}
+.diff-track {height:.65rem;background:#e4ecec;border-radius:3px;overflow:hidden}
+.diff-track i {display:block;height:100%;background:#287e7d}
+#diff-regions .diff-track i {background:#6886a8}
+@media(max-width:540px){.diff-knobs{grid-template-columns:1fr;gap:0}.diff-knobs label:not(:first-child){margin-top:.7rem}.diff-controls select{max-width:100%}.diff-bar{grid-template-columns:1fr auto;gap:.15rem .5rem;margin:.7rem 0}.diff-track{order:3;grid-column:1/-1}.diff-bar b{justify-self:end}.diff-panel{min-height:12rem}#diff-net{height:195px}}

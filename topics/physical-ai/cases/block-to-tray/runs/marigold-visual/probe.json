@@ -1,0 +1,52 @@
+{
+  "checkpoint": "prs-eth/marigold-depth-v1-0",
+  "revision": "f4fc453d7d217cbe30ddcad3eb311d1ad9a11c4c",
+  "operator": "conv_in on CPU with released FP16 weights converted to FP32",
+  "torch": "2.11.0",
+  "sha256": {
+    "conv_in.weight": "c311aef7cb8bfc8a04be13ff213dacbc42a6cb96e3a8ee400126f679b9fd5e9b",
+    "conv_in.bias": "6de4d1777f33aa9cff9999366124cb67830325d649c24f80f55f5391532c12ba"
+  },
+  "input": {
+    "shape": [
+      1,
+      8,
+      64,
+      96
+    ],
+    "nonzero": [
+      [
+        0,
+        1,
+        32,
+        48,
+        1
+      ],
+      [
+        0,
+        5,
+        32,
+        48,
+        0.5
+      ]
+    ]
+  },
+  "weight_shape": [
+    320,
+    8,
+    3,
+    3
+  ],
+  "output_shape": [
+    1,
+    320,
+    64,
+    96
+  ],
+  "center_channel_0": {
+    "bias": -0.037933349609375,
+    "rgb_weight": -0.054901123046875,
+    "depth_weight": -0.04156494140625,
+    "output": -0.113616943359375
+  }
+}

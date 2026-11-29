@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Task and motion planning · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="planning-figures.css"><script src="planning-search.js" defer></script>
-</head>
+<link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="story-labs.js"></script><script defer src="reader.js"></script></head>
 <body>
 <header><nav aria-label="Course navigation"><a href="../index.html#map">← Physical AI field guide</a></nav></header>
 <main>
@@ -23,7 +23,8 @@
 <section>
   <h2>When is a motion feasible?</h2>
   <p>Inverse kinematics (IK) finds joint configurations q whose forward kinematics give the requested gripper pose. For a two-link planar arm with 8 cm links and base at (0,0), the tray center (12,0) gives cos(q₂) = (12² − 8² − 8²)/(2 × 8 × 8) = 0.125. The two elbow configurations have q₂ ≈ ±82.8° and q₁ ≈ ∓41.4°. The gripper reaches the same point with two different link placements. A target at (17,0) exceeds the arm’s 16 cm reach.</p>
-  <p>Each candidate must meet joint limits and avoid collision along the whole path, including the payload. Joint speed and acceleration limits shape the time assigned to each segment. A collision-free goal by itself leaves the intervening motion unresolved. MoveIt exposes goal and path constraints, checks self-collision and attached objects, and can use OMPL for geometric planning. One example, RRT-Connect, grows search trees from the start and goal and tries to connect them through valid motion. <a href="https://moveit.picknik.ai/main/doc/concepts/motion_planning.html">MoveIt motion planning</a> · <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL’s RRT-Connect implementation</a>.</p>
+  <figure class="story-instrument" data-instrument="ik"><label>Choose an elbow configuration <select><option value="0">Upper elbow</option><option value="1">Lower elbow</option><option value="2">Beyond reach</option></select></label><canvas width="640" height="205" role="img" aria-label="Choose an elbow configuration"></canvas><figcaption><output aria-live="polite"></output></figcaption></figure>
+<p>Each candidate must meet joint limits and avoid collision along the whole path, including the payload. Joint speed and acceleration limits shape the time assigned to each segment. A collision-free goal by itself leaves the intervening motion unresolved. MoveIt exposes goal and path constraints, checks self-collision and attached objects, and can use OMPL for geometric planning. One example, RRT-Connect, grows search trees from the start and goal and tries to connect them through valid motion. <a href="https://moveit.picknik.ai/main/doc/concepts/motion_planning.html">MoveIt motion planning</a> · <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL’s RRT-Connect implementation</a>.</p>
 </section>
 <section class="demo" aria-labelledby="route-title">
   <h2 id="route-title">Search a tabletop crossing</h2>

@@ -1,0 +1,8 @@
+#marigold-arch{width:100%;display:block;border:1px solid var(--edge);border-radius:8px;background:#f2f5ed;min-height:220px}
+.marigold-scalar,.marigold-anchors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.marigold-scalar div,.marigold-anchors div{padding:.75rem .2rem;border-top:2px solid #638d88}
+.marigold-scalar b,.marigold-anchors strong,.marigold-anchors output{display:block}
+.marigold-scalar b{font:600 clamp(1.5rem,4vw,2.6rem)/1.3 Georgia,serif;color:#244c49}
+.marigold-scalar figcaption,.marigold-anchors figcaption{grid-column:1/-1}
+.marigold-training li{margin:.75rem 0}
+@media(max-width:600px){#marigold-arch{height:620px}.marigold-scalar,.marigold-anchors{gap:.45rem}.marigold-anchors output{font-size:.9rem}.marigold-anchors small,.marigold-scalar small{font-size:.8rem}}

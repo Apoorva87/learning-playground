@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World models · Physical AI</title>
   <link rel="stylesheet" href="course.css"><link rel="stylesheet" href="world-figures.css"><script src="world-rollout.js" defer></script>
-</head>
+<link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="story-labs.js"></script><script defer src="reader.js"></script></head>
 <body>
 <header><nav aria-label="Course navigation"><a href="../index.html#map">← Physical AI field guide</a></nav></header>
 <main>
@@ -40,7 +40,8 @@
       <div><b>Prior p(z | h)</b><span>Predict a distribution over the next stochastic state before seeing an image.</span></div>
       <div><b>Posterior q(z | h, image)</b><span>When a frame arrives, its encoding can revise the distribution. During imagination the prior supplies z.</span></div>
       <figcaption>One observed transition through the recurrent state-space model. For an imagined transition, the computation uses the first three boxes. <a href="https://arxiv.org/html/1811.04551">PlaNet, §3 and Figure 2</a>.</figcaption></figure>
-    <p class="formula">h<sub>t</sub> = f(h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub>) &nbsp;·&nbsp; s<sub>t</sub> = (h<sub>t</sub>, z<sub>t</sub>)</p>
+    <figure class="story-instrument" data-instrument="memory"><label>Roll the state forward <select><option value="0">With a camera frame</option><option value="1">Without a camera frame</option></select></label><canvas width="640" height="205" role="img" aria-label="Roll the state forward"></canvas><figcaption><output aria-live="polite"></output></figcaption></figure>
+<p class="formula">h<sub>t</sub> = f(h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub>) &nbsp;·&nbsp; s<sub>t</sub> = (h<sub>t</sub>, z<sub>t</sub>)</p>
     <p>The recurrent part h is deterministic given its inputs. The stochastic part z represents alternatives compatible with that history. Coordinates in either vector can mix motion, appearance and contact information. A learned observation decoder can turn the combined state back into an image. A separate reward head estimates immediate reward.</p>
     <details><summary>Inspect the published model’s latent state and predictions</summary>
       <p>The original model used 30 stochastic dimensions with a diagonal Gaussian distribution. For each dimension the network specifies a mean and a scale. The authors’ Figure 5 shows two held-out sequences. Five observed frames establish the state, then the model receives the recorded actions and predicts the following 45 steps. Inspect how far the decoded motion stays aligned with the recorded sequence. <a href="https://arxiv.org/pdf/1912.01603#page=5">Dreamer, Figure 5</a> · <a href="https://arxiv.org/html/1912.01603">Dreamer, Appendix A</a>.</p>

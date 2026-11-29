@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffuser · Plan by denoising a trajectory</title>
+<link rel="stylesheet" href="course.css"><link rel="stylesheet" href="diffuser-style.css">
+<script defer src="../cases/block-to-tray/runs/diffuser-compute/capture.js"></script><script defer src="diffuser-reader.js"></script>
+<link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="reader.js"></script></head><body>
+<header><a href="../index.html#planning">Physical AI · Task and motion planning</a></header>
+<main>
+<p class="kicker">Generative trajectory planning · Model study</p>
+<h1>Plan by denoising a trajectory</h1>
+<p class="lede">The blue block must travel 12 cm. A round fixture blocks the direct route. Give a denoiser both endpoints and watch it decide which side to pass.</p>
+<section class="diff-stage" aria-labelledby="route-title">
+<div class="diff-heading"><h2 id="route-title">A plan emerging from noise</h2><p>Recorded inference · Top view</p></div>
+<div class="diff-choices">
+<label>Starting noise<select id="diff-seed"><option value="13">Seed 13</option><option value="0">Seed 0</option></select></label>
+<label>Route preference<select id="diff-guide"><option value="off">No guide</option><option value="on">Favor the upper lane</option></select></label>
+</div>
+<figure class="diff-plot"><canvas id="diff-route" role="img" aria-label="Top-down plot of the sampled positions, fixed start and tray, and circular fixture. Its signed clearance and selected coordinates appear below."></canvas>
+<figcaption>Connected dots are candidate block centers. The blue diamond marks the selected row. Both axes use centimeters. The view expands to include noisy points.</figcaption></figure>
+<div class="diff-knobs"><label for="diff-pass">Denoising passes completed <output id="diff-count"></output></label>
+<input type="range" id="diff-pass" min="0" max="16" step="1" value="16">
+<label for="diff-row">Robot-time row <output id="diff-row-id"></output></label><input type="range" id="diff-row" min="0" max="15" value="8"></div>
+<p id="diff-sample" class="diff-readout" aria-live="polite"></p><p id="diff-clear"></p>
+<p>These four replays come from a small PyTorch model trained here on synthetic tabletop routes. Try seed 13 with and without the guide. Rewind each to pass zero. With the same seed, the initial noise and later noise draws match, so the guide accounts for the different trajectories. The published algorithm and experiments come from Janner, Du, Tenenbaum and Levine. <a href="https://proceedings.mlr.press/v162/janner22a.html">Diffuser paper, ICML 2022</a> · <a href="https://diffusion-planning.github.io/">Authors’ demonstrations</a>.</p>
+</section>
+<section>
+<h2>One plan has two time axes</h2>
+<p>Robot time t runs down a trajectory table. In this example each row holds [Δx, Δy, x, y], two planned actions and two state coordinates. The first row pairs the measured start with the command that should take effect there. The final row contains the required goal position. The training traces use a zero action for their last row. Here x enters as (x − 6)/6 and y as y/4. The two displacement channels stay in centimeters.</p>
+<p>Diffusion time k counts how noisy the entire table is. At one reverse step the model reads all 16 robot-time rows and revises all of them. The next reverse step reads the revised table. A single forward pass produces 64 scalars per candidate. It cannot finish a 16-pass sample by itself. <a href="https://arxiv.org/html/2205.09991">Diffuser, §2.2 and Figure 2</a>.</p>
+</section>
+<section aria-labelledby="arch-title">
+<h2 id="arch-title">Follow one pass through the temporal U-Net</h2>
+<p>Choose a stage. The plot compresses robot time going down and restores it going up. Shapes are written as batch × channels × time inside the network. The widths and shapes below come from the compact model’s forward hooks.</p>
+<div class="diff-architecture">
+<div class="diff-steps" aria-label="Architecture stages" id="diff-stages"></div>
+<figure><canvas id="diff-net" role="img" aria-label="Temporal U-Net, from input through strided downsampling and bottleneck to skip concatenation and projection. Selected stage explained below."></canvas></figure>
+<div class="diff-panel" aria-live="polite"><h3 id="diff-stage-name"></h3><p class="diff-shape" id="diff-shape"></p><p id="diff-explain"></p></div>
+</div>
+<p>A stride-one convolution with kernel width five mixes five adjacent slots and all input channels. A stride-two convolution reduces the number of slots per feature map. At the coarser scale the same kernel spans a wider portion of the original motion. The decoder concatenates a saved encoder feature map of matching length, then upsamples with a transposed convolution. The reference implementation also broadcasts an embedding of the diffusion index into each residual block. <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/diffuser/models/temporal.py">Upstream temporal U-Net</a> · <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/diffuser/models/helpers.py">Convolution and resampling operators</a>.</p>
+</section>
+<section>
+<h2>Teach it to remove corruption</h2>
+<p>Offline, we generated 512 demonstrations. Each follows a smooth upper or lower detour, records the position at 16 slots, and takes differences to obtain the actions. Sample a clean trajectory τ⁰, a noise level k and a Gaussian noise table ε of the same shape. The cosine schedule supplies the cumulative signal fraction ᾱₖ.</p>
+<p class="formula">Noisy input τᵏ = √ᾱₖ · τ⁰ + √(1 − ᾱₖ) · ε</p>
+<p>For example, with ᾱₖ = 0.64, a normalized clean feature 0.5 and sampled noise −1, the noisy value is 0.8 × 0.5 + 0.6 × (−1) = −0.2. A network predicting the clean trajectory trains toward 0.5 at that feature. A network predicting the injected noise trains toward −1. Our run uses the clean-target option also used in the repository’s base locomotion configuration. The sampler converts this estimate to a reverse-step Gaussian mean. <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/diffuser/models/diffusion.py">Forward noising, loss and sampling code</a> · <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/config/locomotion.py">Reference configuration</a>.</p>
+<p>Our optimizer draws a batch of 16 demonstrations, assigns each a random noise level, runs one denoiser call, then backpropagates squared reconstruction error. Across 560 Adam updates, the mean normalized training loss fell from <strong id="diff-loss"></strong> (first versus last 20 batches). Because the sampled noise levels and minibatches vary, this number describes training progress. It does not measure success on a physical arm.</p>
+</section>
+<section>
+<h2>Fix what is known. Steer what is preferred.</h2>
+<p><strong>Inpainting.</strong> Before denoising starts and after each reverse step, write (0,0) into the starting position and (12,0) into the goal position. Leave the actions and all intermediate positions free. The model learned with similarly pinned endpoints. A change to the goal would change the conditioning, and its reliability would depend on the training distribution.</p>
+<p><strong>Guidance.</strong> Diffuser can bias a sample with the gradient of a trajectory objective. A learned return model can supply this gradient. In this run a differentiable score rewards positive y, most strongly near the middle robot-time rows. The guide nudges the noisy sample in the score-increasing direction before each reverse update, scaled by the step’s variance. An upper-lane preference can favor a side even though the training set contains both detours. <a href="https://arxiv.org/html/2205.09991">Diffuser, §§3.2–3.3</a> · <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/diffuser/sampling/functions.py">Guided sampler implementation</a>.</p>
+<p><strong>Execution.</strong> Inspect the first sampled action below. A receding-horizon system would validate the plan, send a short prefix to the controller, observe the new state and generate a fresh plan. Our recording ends at plan generation. The training distribution fixes the start and goal, so a deployment that replans from new starts would need data and tests covering them.</p>
+<p id="diff-exec" class="formula"></p>
+</section>
+<section>
+<h2>How much computation happens at decision time?</h2>
+<p>Producing a plan needs sequential denoiser calls even when every robot-time row is processed together. The authors’ base locomotion configuration specifies horizon 32, 20 reverse steps and, in its planning settings, a batch of 64 candidates with two guidance substeps. Batching candidates can improve utilization while increasing memory. It leaves the dependency between reverse steps in place. <a href="https://github.com/jannerm/diffuser/blob/7ea422860cc0106e5ca5949d980f04b799d5462c/config/locomotion.py">Reference locomotion configuration</a>.</p>
+<div class="diff-measure"><h3>Measured CPU time for the tabletop model</h3><p id="diff-machine"></p><div id="diff-bars"></div><p class="diff-small">Recorded on an Apple M4 Max. Wall-clock medians without instrumentation. Each benchmark began with three warmups. Full plans include random draws, endpoint pinning and the reverse update.</p>
+<details><summary>Inside a single denoiser call</summary><p>PyTorch Profiler recorded 20 additional batch-one forwards with shape recording. The bars show the mean inclusive CPU time per named region. Instrumentation adds overhead, so compare regions within this capture.</p><div id="diff-regions"></div></details>
+</div>
+<p>A concrete cost inside the encoder is a 5-tap convolution from 8 to 16 channels over 8 slots. It performs approximately 8 × 16 × 8 × 5 = 5,120 multiply-accumulates per candidate, counting padded positions. At the same widths, increasing horizon grows convolution work approximately linearly. For fixed batch and horizon, doubling the reverse-step count roughly doubles denoiser work. Synchronization, guide gradients and device kernels affect actual latency. <a href="../cases/block-to-tray/runs/diffuser-compute/replay.py">Run the profiler example</a> · <a href="../cases/block-to-tray/runs/diffuser-compute/notes.md">Inputs and run notes</a>.</p>
+</section>
+<section>
+<h2>When would you decline the plan?</h2>
+<p>Both endpoints can be exact while a segment crosses the fixture. The replay checks the closest point on every straight segment between adjacent predicted centers against a 1.5 cm exclusion radius. This check covers only a planar block-center path. A physical arm also needs joint feasibility, clearance for every link and the grasped block, timing limits, and a way to detect that the real block moved differently.</p>
+<p><a href="diffuser.html?step=1">Reopen the trajectory</a> and try robot-time row 0 after 16 passes. Compare its action with the position of row 1. The training loss encourages consistency between these channels but does not impose an exact dynamics equation. The next chapter follows a different signal during execution. If the gripper moves as planned but the block slips, can a learned monitor detect the failure?</p>
+</section>
+</main>
+<footer class="next"><a href="planning.html">← Task and motion planning</a><a href="../index.html#planning">Discuss this model</a><a href="safety-model.html">Safety model →</a></footer>
+</body></html>

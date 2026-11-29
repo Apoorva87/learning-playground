@@ -6,7 +6,16 @@ Start at the [HTML learning map and course notebook](index.html). The running ex
 
 The revised course is being developed locally at the learner’s request. The earlier map and three starter labs had already been published. Continue editing and reviewing this revision in the local notebook until the learner considers it ready for release.
 
-The [course reading route](index.html#coursework) links four technical overviews and four deeper modules. The take-home question is how a timestamped observation becomes a state, a prediction or action, a timed command and eventually an independently scored outcome. Course notes belong in the private HTML notebook.
+The [illustrated reading route](course/body.html?step=0) follows the attempt through twelve chapters. Next and Previous move between scenes, Contents opens any chapter or scene, and the local homepage offers Resume. Comments from the guided reader include their chapter and page. The [course index](index.html#coursework) also links to each model directly. The take-home question is how a timestamped observation becomes a state, a prediction or action, a timed command and eventually an independently scored outcome. Course notes belong in the private HTML notebook.
+
+## Illustrated model studies
+
+| Study | Learner action and evidence |
+| --- | --- |
+| [Marigold](course/marigold.html?step=1) | Follow a conditioned depth sample through the architecture, then check how a depth anchor changes the output units. [Visual Explainer run](cases/block-to-tray/runs/marigold-visual/notes.md) |
+| [OpenVLA](course/openvla.html?step=2) | Pick a projector layer, patch and output channel. PyTorch Profiler captured the original projector at full width with seeded inputs and weights. [Capture](cases/block-to-tray/runs/openvla-projector/notes.md) |
+| [Diffuser](course/diffuser.html?step=1) | Scrub a sampled path through denoising. A locally trained compact temporal U-Net produced the trajectories. [Training and profiling run](cases/block-to-tray/runs/diffuser-compute/notes.md) |
+| [SAFE-MLP](course/safety-model.html?step=1) | Compare warnings on visible slip, distraction and a hidden failure. The upstream head and calibration code ran on synthetic policy features. [Recorded trial](cases/block-to-tray/runs/safety-model/notes.md) |
 
 ## Visual labs
 

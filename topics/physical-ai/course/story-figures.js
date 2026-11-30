@@ -159,5 +159,23 @@ window.drawStoryFigure = function (canvas, id, alternate) {
   else if(id==='planning'||id==='diffuser')route();
   else if(id==='control')clocks();
   else if(id==='safety-model'||id==='evaluation')slip();
+  else if(id==='dreamer')imagine();
   else rows();
+  // Two small camera frames: what the model imagined before the frame, and what arrived.
+  function imagine(){
+    panelTitle(f?'Observed frame at the next tick':'Imagined frame from the prior');
+    const x=v=>70+v*35, frame=(left,top,w,h)=>{rect(left,top,w,h,'#203f4b');g.strokeStyle='#4d6f78';g.lineWidth=1.5;g.strokeRect(left,top,w,h);};
+    frame(48,70,472,170);grid(48,70,472,170,39,34);
+    line([[x(0),205],[x(12),205]],'#5d7f86',1,[4,5]);
+    g.fillStyle='#e9c9ae';g.beginPath();g.ellipse(x(6),205,52,14,0,0,Math.PI*2);g.fill();text(x(6),178,'fixture',muted,fs,'center');
+    tray(x(12),205);text(x(0),262,'0',muted,fs,'center');text(x(6),262,'6',muted,fs,'center');text(x(12),262,'12 cm',muted,fs,'center');
+    const imagined=9.63, observed=8.01;
+    g.globalAlpha=f?.35:1;cube(x(imagined),205,15);g.globalAlpha=1;
+    text(x(imagined),146,'imagined '+imagined+' cm',gold,fs,'center');
+    if(f){
+      cube(x(observed),205,15);text(x(observed),128,'observed '+observed+' cm',aqua,fs,'center');
+      arrow(x(imagined)-20,232,x(observed)+18,232,gold);text(x(9),252,'surprise',gold,fs,'center');
+    }
+    text(28,309,f?'Surprise at this tick: 13.88 nats (2.90 one tick earlier).':'Prior only: the learned model expects 9.63 cm.',aqua);
+  }
 };

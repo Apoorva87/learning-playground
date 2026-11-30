@@ -6,16 +6,25 @@ Start at the [HTML learning map and course notebook](index.html). The running ex
 
 The revised course is being developed locally at the learner’s request. The earlier map and three starter labs had already been published. Continue editing and reviewing this revision in the local notebook until the learner considers it ready for release.
 
-The [illustrated reading route](course/body.html?step=0) follows the attempt through twelve chapters. Next and Previous move between scenes, Contents opens any chapter or scene, and the local homepage offers Resume. Comments from the guided reader include their chapter and page. The [course index](index.html#coursework) also links to each model directly. The take-home question is how a timestamped observation becomes a state, a prediction or action, a timed command and eventually an independently scored outcome. Course notes belong in the private HTML notebook.
+The [illustrated reading route](course/body.html?step=0) follows one attempt in the order it happens, in thirteen chapters and 99 pages:
+
+- **Act I · Before the carry:** the first frame, Marigold depth, choosing a move, inside OpenVLA, the blocked crossing, inside Diffuser.
+- **Act II · During the carry:** runtime clocks, the uncertain grasp, two possible futures, a learned world model, inside SAFE-MLP.
+- **Act III · After the carry:** scoring after release, then rewinding to the training data.
+
+Every chapter opens with the act and moment, a top-view track of where the block is, a recap of the previous chapter, and what the chapter receives and hands on. Its last page names the next chapter and the result it passes along. The canonical scene (two 8 cm links; pickup, low fixture and tray at (12, −6), (12, 0) and (12, 6) cm in the base frame) lives in `course/scene.js`, and the per-chapter story data in `course/story-data.js`. Next and Previous move between pages, Contents groups chapters by act, and the local homepage offers Resume. Comments from the guided reader include their chapter and page. Course notes belong in the private HTML notebook.
 
 ## Illustrated model studies
 
 | Study | Learner action and evidence |
 | --- | --- |
-| [Marigold](course/marigold.html?step=1) | Follow a conditioned depth sample through the architecture, then check how a depth anchor changes the output units. [Visual Explainer run](cases/block-to-tray/runs/marigold-visual/notes.md) |
-| [OpenVLA](course/openvla.html?step=2) | Pick a projector layer, patch and output channel. PyTorch Profiler captured the original projector at full width with seeded inputs and weights. [Capture](cases/block-to-tray/runs/openvla-projector/notes.md) |
+| [Marigold](course/marigold.html?step=4) | Watch the released v1.0 pipeline find depth on a real BridgeData V2 frame, step by step, with a five-seed ensemble and timings. The architecture figure remains a teaching illustration. [Real-frame run](cases/block-to-tray/runs/marigold-real/notes.md) · [Figure run](cases/block-to-tray/runs/marigold-visual/notes.md) |
+| [OpenVLA](course/openvla.html?step=4) | The released 7B checkpoint read the same frame: real patch features, projector activations with released weights, attention from each action token to the image, and stage timings. The story’s first command still uses the teaching token 31808. [Real-frame run](cases/block-to-tray/runs/openvla-real/notes.md) · [Seeded projector run](cases/block-to-tray/runs/openvla-projector/notes.md) |
 | [Diffuser](course/diffuser.html?step=1) | Scrub a sampled path through denoising. A locally trained compact temporal U-Net produced the trajectories. [Training and profiling run](cases/block-to-tray/runs/diffuser-compute/notes.md) |
+| [Learned world model](course/dreamer.html?step=1) | Follow one tick through a Dreamer-style recurrent state-space model trained here on synthetic carry frames, imagine ahead without looking, and watch its KL surprise rise from 2.90 to 13.88 nats when the block starts to lag. [Training run](cases/block-to-tray/runs/world-model-rssm/notes.md) |
 | [SAFE-MLP](course/safety-model.html?step=1) | Compare warnings on visible slip, distraction and a hidden failure. The upstream head and calibration code ran on synthetic policy features. [Recorded trial](cases/block-to-tray/runs/safety-model/notes.md) |
+
+The evaluation chapter adds a closed loop: 800 MuJoCo carries under four conditions, replayable one at a time and scored with Wilson intervals. The gripper is a floating parallel-jaw gripper and the controller is hand-written. [Simulation run](cases/block-to-tray/runs/sim-closed-loop/notes.md)
 
 ## Visual labs
 
@@ -33,4 +42,4 @@ Run `python3 scripts/physical-ai-notebook.py serve` from the repository root and
 
 At the start of the next course pass, run `python3 scripts/physical-ai-notebook.py read` and use the latest direction on each section. Reply with `python3 scripts/physical-ai-notebook.py reply SECTION "Message"`, update the visible milestones and lesson links in `index.html`, and record the learner’s tool feedback in the relevant run. An open workspace page checks for replies and course updates. Saving a comment records it for the next active course session.
 
-**Learner directions received.** The private notebook contains a direction for each of the eight sections. Feedback on the revised lessons is pending.
+**Learner directions received.** The private notebook contains a direction for each of the eight sections. On November 29 the learner also asked for a well-connected story from one lesson to the next; the act structure and story thread answer that. Feedback on the revised lessons is pending.

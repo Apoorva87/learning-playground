@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a learned world model · Physical AI</title>
+<link rel="stylesheet" href="course.css"><link rel="stylesheet" href="dreamer.css">
+<script defer src="dreamer-data.js"></script><script defer src="dreamer.js"></script>
+<link rel="stylesheet" href="reader.css"><script defer src="scene.js"></script><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="reader.js"></script></head><body>
+<header><a href="../index.html#world">Physical AI · Dynamics and world models</a></header>
+<main>
+<p class="kicker">Learned world model · Model study</p>
+<h1>Inside a learned world model</h1>
+<p class="lede">At x = 6 cm the arm was told to move +4 cm. The next camera frame showed the block at 8 cm, short of both hand-written predictions. Here a small recurrent state-space model, trained on this computer from simulated carries, imagines that frame, receives the real one and reports how surprised it is.</p>
+
+<section id="equation" aria-labelledby="eq-title">
+<h2 id="eq-title">From a hand-written equation to a learned predictor</h2>
+<p>The world chapter ended on one tick. The belief put the block at x = 6.00 cm, and a +4 cm command went out. The rigid equation <span class="dm-math">x′ = x + u</span> predicted 10 cm. The fitted travel fraction, <span class="dm-math">x′ = x + 0.75 u</span>, predicted 9 cm. The camera read 8 cm, and a scalar filter combined the rigid prediction with that reading to get 8.4 cm, a 1.6 cm shortfall. <a href="world.html">Review the two futures</a>.</p>
+<p>Both equations track one number, and a person chose both. Neither reads pixels, and neither can store “this grasp is loose.” A recurrent state-space model (RSSM) learns the state and the transition. Its state at tick t has two parts: a deterministic memory <span class="dm-math">h<sub>t</sub></span> (64 numbers here) and a stochastic code <span class="dm-math">z<sub>t</sub></span> (16 numbers here). Before a frame arrives, it predicts a Gaussian over <span class="dm-math">z<sub>t</sub></span>. After the frame arrives, it computes a second, corrected Gaussian.</p>
+<p class="dm-eq">hand-written: x′ = x + g·u<br>learned: h<sub>t</sub> = f(h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub>) · prior p(z<sub>t</sub> | h<sub>t</sub>) · posterior q(z<sub>t</sub> | h<sub>t</sub>, o<sub>t</sub>) · decoder p(o<sub>t</sub> | h<sub>t</sub>, z<sub>t</sub>)</p>
+<div class="dm-fig" id="dm-compare">
+  <div class="dm-controls"><div class="dm-seg" role="group" aria-label="Prediction to inspect" id="cmp-choices"></div></div>
+  <canvas class="dm-canvas" id="cmp-canvas" role="img" aria-label="The frame for the selected prediction, beside a number line of every prediction for the block at tick 4. Values are listed below."></canvas>
+  <p class="dm-read" id="cmp-read" aria-live="polite"></p>
+  <p class="dm-small" id="cmp-source"></p>
+</div>
+<p>The learned prior lands between the two equations, at <b data-v="slipPriorX"></b> cm. It learned from <span data-v="trainEpisodes"></span> simulated carries. In 30% of them the arm covered only part of each command, and in 40% the block began to slip at a random tick. The decoded block is blurred because the prior is uncertain. Its average standard deviation rose from <span data-v="priorStd3"></span> at tick 3 to <span data-v="priorStd4"></span> at tick 4. Decoding the mean of a spread-out prior draws something like an average of nearby block positions.</p>
+<p>The learned posterior reads <b data-v="slipPostX"></b> cm, almost exactly the camera. The scalar filter stopped at 8.4 cm because it was told the camera had variance 0.25 cm². This model was trained on noise-free rendered frames, so it learned to trust them completely. <span class="dm-tag model">Local model</span> These values come from a model trained from scratch on synthetic frames. They describe what this small model learned from these simulated carries, not a real camera or a published checkpoint. Hafner et al. introduce the RSSM in <a href="https://arxiv.org/abs/1811.04551">PlaNet, §3 and Eq. 4</a>, and Dreamer reuses it in <a href="https://arxiv.org/abs/1912.01603">Dreamer, §§2–4</a>.</p>
+</section>
+
+<section id="tick" aria-labelledby="tick-title">
+<h2 id="tick-title">Follow one tick through the model</h2>
+<p>Every 100 ms decision tick runs six operations in a fixed order. The first two finish before the new frame is used. Pick a stage, then move the tick or switch the carry. The diagram, the tensor shapes and the numbers below all come from the trained model’s forward pass for that tick.</p>
+<div class="dm-fig" id="dm-tick">
+  <div class="dm-sticky"><div class="dm-controls">
+    <label>Carry <select id="tick-episode"></select></label>
+    <label for="tick-t">Tick <output id="tick-t-out"></output><input type="range" id="tick-t" min="0" max="9" value="4"></label>
+  </div>
+  <div class="dm-seg" role="group" aria-label="Stage of the tick" id="tick-stages"></div></div>
+  <canvas class="dm-canvas" id="tick-graph" role="img" aria-label="Dataflow of one tick: memory update, prior, encoder, posterior, KL surprise and decoder. The selected stage is highlighted and described below."></canvas>
+  <div class="dm-split" style="margin-top:.8rem">
+    <div><canvas class="dm-canvas" id="tick-values" role="img" aria-label="Values computed at the selected stage. Hover or tap a cell to read it."></canvas><p class="dm-hover" id="tick-hover">Hover or tap a cell to read its value.</p></div>
+    <div class="dm-panel" aria-live="polite"><h4 id="tick-name"></h4><p class="dm-shape" id="tick-shape"></p><p class="dm-eq" id="tick-eq"></p><p id="tick-why"></p><p id="tick-now"></p></div>
+  </div>
+  <p class="dm-small"><span class="dm-tag model">Local model</span>Values were recorded from the trained model on CPU with posterior means. Shapes come from forward hooks on one batch-1 tick. <span class="dm-tag synthetic">Synthetic input</span>Camera frames are rendered at 4 pixels per centimeter.</p>
+</div>
+<p>Dreamer’s published model uses the same order with larger widths. It has 200 deterministic numbers, 30 stochastic dimensions and a convolutional encoder for 64 × 64 images. In the published TensorFlow code, <span class="dm-math">img_step</span> computes the memory update and prior, and <span class="dm-math">obs_step</span> adds the frame embedding to compute the posterior. <a href="https://github.com/danijar/dreamer/blob/56d4d444dfd0582b0e79dab80aebbea74c0ce40d/models.py#L10-L81">Dreamer RSSM code, commit 56d4d44</a> · <a href="https://arxiv.org/abs/1811.04551">PlaNet, Appendix A</a>.</p>
+</section>
+
+<section id="imagine" aria-labelledby="imagine-title">
+<h2 id="imagine-title">Imagine ahead without looking</h2>
+<p>Stop feeding frames after a chosen tick. Each later step runs only the memory update and the prior: <span class="dm-math">h<sub>t+1</sub> = f(h<sub>t</sub>, z<sub>t</sub>, a<sub>t</sub>)</span>, then <span class="dm-math">z<sub>t+1</sub></span> is taken from <span class="dm-math">p(z<sub>t+1</sub> | h<sub>t+1</sub>)</span>. Only the recorded commands enter. The decoder draws each imagined state so you can compare it with the frame the camera actually took. Dreamer trains its actor on rollouts like this, 15 steps long. PlaNet uses them to score candidate action sequences. <a href="https://arxiv.org/abs/1912.01603">Dreamer, §3 and Appendix A</a> · <a href="https://arxiv.org/abs/1811.04551">PlaNet, §2</a>.</p>
+<div class="dm-fig" id="dm-imagine">
+  <div class="dm-controls dm-sticky">
+    <label>Carry <select id="im-episode"><option value="slip">Slip at x = 6 cm</option><option value="secure">Secure grasp</option></select></label>
+    <label for="im-start">Last frame seen <output id="im-start-out"></output><input type="range" id="im-start" min="0" max="8" value="3"></label>
+    <label for="im-k">Steps imagined <output id="im-k-out"></output><input type="range" id="im-k" min="1" max="6" value="1"></label>
+  </div>
+  <canvas class="dm-canvas" id="im-frames" role="img" aria-label="The imagined frame beside the camera frame at the same tick."></canvas>
+  <canvas class="dm-canvas" id="im-plot" role="img" aria-label="Block position by tick: camera, imagined mean and eight sampled imaginations. Hover for values." style="margin-top:.6rem"></canvas>
+  <div class="dm-legend"><span style="--c:var(--dm-obs)">camera (blue-pixel centroid)</span><span class="dash" style="--c:var(--dm-prior)">imagined, prior mean</span><span style="--c:#e2b48c">eight sampled imaginations</span><span style="--c:var(--dm-post)">filtered with frames</span></div>
+  <p class="dm-read" id="im-read" aria-live="polite"></p>
+  <p class="dm-hover" id="im-hover">Hover or tap the chart to read a tick.</p>
+  <p class="dm-small"><span class="dm-tag model">Local model</span>Imagined frames decode the prior mean at each step. Sampled lines draw z from the prior with a fixed seed and read the decoded block. Positions are the centroid of strongly blue pixels in each frame. On true frames this readout is off by <span data-v="centroidErr"></span> cm on average.</p>
+</div>
+<p>Imagine from tick 3. The mean rollout carries the block into the tray by tick 6. Frames 0 to 3 are identical for the slip and the secure carry, so the mean cannot know which one is coming. The eight sampled rollouts tell more. At tick 4 they place the block between <span data-v="sampleLo"></span> and <span data-v="sampleHi"></span> cm, so the lagging outcome is inside what the model can imagine, even though it is not the average. The mean path and the sampled paths can disagree. At tick 5 the mean rollout draws the block at <span data-v="meanAt5"></span> cm, while the <span data-v="samp5n"></span> of 8 samples that still show a block span <span data-v="samp5"></span> cm. Taking the average latent and then decoding it is a different operation from decoding each sample, and a nonlinear decoder need not give the same answer.</p>
+<p>Over <span data-v="heldoutEpisodes"></span> held-out carries, imagining from frame 1, the decoded block was off by <span data-v="imErr1"></span> cm one step ahead and <span data-v="imErr5"></span> cm five steps ahead when no slip happened inside the horizon. When a slip happened, the errors were <span data-v="imSlip1"></span> and <span data-v="imSlip5"></span> cm. <span class="dm-tag model">Local model</span> A good next-frame match on quiet carries does not make the model a reliable predictor of grasp failure. It has to see the lag first.</p>
+</section>
+
+<section id="surprise" aria-labelledby="surprise-title">
+<h2 id="surprise-title">Surprise when the grasp slips</h2>
+<p>Dreamer’s training objective already contains the quantity we need. At each tick it charges the model the KL divergence from the posterior to the prior. Read during a carry, the same number measures how far one frame moved the model’s belief, in nats. For diagonal Gaussians it is a sum over the 16 dimensions. <a href="https://arxiv.org/abs/1912.01603">Dreamer, §4 and Eq. 10</a>.</p>
+<p class="dm-eq">KL(q ‖ p) = Σ<sub>i</sub> [ log(σ<sub>p,i</sub> / σ<sub>q,i</sub>) + (σ<sub>q,i</sub>² + (μ<sub>q,i</sub> − μ<sub>p,i</sub>)²) / (2 σ<sub>p,i</sub>²) − ½ ]</p>
+<p>If the frame says what the memory predicted, the posterior sits on top of the prior and the sum approaches zero. A frame that moves a mean by several prior standard deviations, or pins a wide prior down, costs many nats. Click a tick on the chart to inspect its frames and per-dimension terms.</p>
+<div class="dm-fig" id="dm-surprise">
+  <div class="dm-controls dm-sticky">
+    <div class="dm-seg" role="group" aria-label="Carry to inspect" id="kl-episodes"></div>
+    <label for="kl-t">Tick <output id="kl-t-out"></output><input type="range" id="kl-t" min="0" max="9" value="4"></label>
+  </div>
+  <canvas class="dm-canvas" id="kl-chart" role="img" aria-label="KL surprise per tick for the four carries, with slip onset and the occluded ticks marked. Values are listed below."></canvas>
+  <div class="dm-legend" id="kl-legend"></div>
+  <canvas class="dm-canvas" id="kl-detail" role="img" aria-label="For the selected tick: prior frame, camera frame, posterior frame and per-dimension KL." style="margin-top:.6rem"></canvas>
+  <p class="dm-read" id="kl-read" aria-live="polite"></p>
+  <p class="dm-hover" id="kl-hover">Hover or tap a bar or point to read its value.</p>
+</div>
+<p><strong>Why an occluded frame behaves differently.</strong> When the wrist covers the block, the frame still arrives. The encoder sees a large dark patch the memory did not predict. Surprise jumps when the wrist appears, even though the grasp story has not changed yet. Meanwhile the slip that began behind the wrist stays hidden. It shows up only when the wrist moves away and the block appears 3 cm behind the fingers.</p>
+<p>A system can instead detect occlusion and skip the posterior for those frames. That is a prior-only update, the same computation as imagination. Then <span class="dm-math">z<sub>t</sub></span> is taken from the prior, and the KL is zero by construction. The decoded prior keeps drawing the block where the model believes it is, travelling with the fingers. When the block reappears, the surprise is <b data-v="skipRevealKL"></b> nats. This model never trained with skipped frames, so one tick later it still reports <span data-v="skipAfterKL"></span> nats while it settles.</p>
+<div class="dm-callout"><p><span class="dm-tag model">Local model</span>Across the held-out carries, the median KL was <b data-v="klQuiet"></b> nats on uneventful ticks, <b data-v="klSlip"></b> at slip onset, and <b data-v="klOcc"></b> when the wrist first covered the block. The occluder, which never caused a failure, was the most surprising event in the data.</p><div class="dm-bars" id="kl-heldout"></div></div>
+</section>
+
+<section id="learn" aria-labelledby="learn-title">
+<h2 id="learn-title">How it learned</h2>
+<p>Training replays recorded carries. At every tick the posterior sees the true frame and the decoder must redraw it from <span class="dm-math">(h<sub>t</sub>, z<sub>t</sub>)</span>. The KL term pulls the prior toward what the posterior learned from the frame, and keeps the posterior from storing more than it needs. Dreamer weights the image term as a unit-variance Gaussian log-likelihood. This run uses half the summed squared error over 3 × 32 × 64 values. <a href="https://arxiv.org/abs/1912.01603">Dreamer, Eq. 10</a> · <a href="https://arxiv.org/abs/1811.04551">PlaNet, Eq. 3</a>.</p>
+<p class="dm-eq">loss = Σ<sub>t</sub> [ ½‖ô<sub>t</sub> − o<sub>t</sub>‖² + β ( α·KL(sg(q) ‖ p) + (1 − α)·KL(q ‖ sg(p)) ) ] · β = 1 · α = 0.8 · sg = stop-gradient</p>
+<p>The split with α comes from DreamerV2’s KL balancing. Most of the gradient trains the prior to predict, and a smaller share trains the posterior to stay predictable. Dreamer and PlaNet also let the KL fall below a floor of 3 free nats without penalty. This run sets that floor to zero, so uneventful ticks are pushed toward zero surprise. <a href="https://arxiv.org/abs/2010.02193">DreamerV2, §2.1 and Algorithm 2</a> · <a href="https://arxiv.org/abs/1912.01603">Dreamer, Appendix A</a>.</p>
+<div class="dm-fig" id="dm-learn">
+  <h3>Work one term by hand</h3>
+  <div class="dm-controls">
+    <label>Carry <select id="ln-episode"></select></label>
+    <label for="ln-t">Tick <output id="ln-t-out"></output><input type="range" id="ln-t" min="0" max="9" value="4"></label>
+    <label>Latent dimension <select id="ln-dim"></select></label>
+  </div>
+  <div class="dm-split">
+    <div><p class="dm-eq" id="ln-steps"></p><p id="ln-total"></p></div>
+    <div><canvas class="dm-canvas" id="ln-gauss" role="img" aria-label="The prior and posterior Gaussians for the selected dimension."></canvas><div class="dm-legend"><span style="--c:var(--dm-prior)">prior p</span><span style="--c:var(--dm-post)">posterior q</span></div></div>
+  </div>
+  <p class="dm-small"><span class="dm-tag analytic">Analytic</span>The arithmetic runs in your browser on means and standard deviations that <span class="dm-tag model">the local model</span>produced. It reproduces the recorded per-dimension KL.</p>
+</div>
+<div class="dm-fig" id="dm-curve">
+  <h3>Training curve</h3>
+  <canvas class="dm-canvas" id="ln-curve" role="img" aria-label="Reconstruction and KL terms over 4,000 updates. Hover for values."></canvas>
+  <div class="dm-legend"><span style="--c:#1f63a8">reconstruction per frame (left axis, log scale)</span><span style="--c:var(--dm-prior)">KL per tick (right axis)</span></div>
+  <p class="dm-hover" id="ln-hover">Hover or tap the curve to read an update.</p>
+  <p class="dm-small" id="ln-curve-note"></p>
+</div>
+<p><strong>The data.</strong> The <a href="../cases/block-to-tray/runs/world-model-rssm/train.py">training script</a> renders each carry as ten top-view frames of 32 × 64 pixels, with a 4 pixel per centimeter scale, plus the command sent after each frame. The commands move the gripper along the detour around the fixture in steps of 1 to 4 cm and stop at the tray. Each carry draws its own conditions. In 30% the arm realizes only 65–90% of every command. In 40% the block keeps only 30–70% of the gripper’s motion from a random tick onward. In 25% the wrist covers the block for one to three frames. The model saw <span data-v="trainEpisodes"></span> training carries and <span data-v="updates"></span> updates of <span data-v="batch"></span> whole carries. It was never given positions, slip labels or failure labels. Training took <span data-v="trainWall"></span> s on the Apple GPU (MPS). Dreamer used batches of 50 sequences of length 50. <span class="dm-tag synthetic">Synthetic input</span></p>
+</section>
+
+<section id="cost" aria-labelledby="cost-title">
+<h2 id="cost-title">What one tick costs</h2>
+<p>Observing a tick runs the encoder, memory, prior and posterior. Imagining a tick runs only memory and prior. Decoding is optional at run time. Dreamer’s actor and critic read <span class="dm-math">(h, z)</span> directly, and the decoder supplies the training signal and a view for people. The bars show medians of 300 timed calls after 30 warmups, at batch 1 in float32.</p>
+<div class="dm-fig" id="dm-cost">
+  <div class="dm-controls"><div class="dm-seg" role="group" aria-label="Model to time" id="cost-model"></div></div>
+  <div class="dm-bars" id="cost-bars"></div>
+  <p class="dm-small" id="cost-machine"></p>
+  <div class="table-wrap"><table class="dm-table" id="cost-table"></table></div>
+  <p class="dm-small"><span class="dm-tag model">Measured</span>Timings and parameter counts come from this machine. <span class="dm-tag analytic">Analytic</span>Multiply-accumulate counts were computed from the hooked tensor shapes. <span class="dm-tag cited">Cited config</span>The Dreamer-sized model rebuilds the published layer shapes with random weights. It is used only to count and time those shapes.</p>
+</div>
+<p>The encoder and decoder dominate the arithmetic, at <span data-v="macEnc"></span> and <span data-v="macDec"></span> multiply-accumulates per tick, while the memory update and prior together need <span data-v="macImag"></span>. That is why imagination is cheap. One training update of Dreamer starts imagined rollouts from every state in a batch of 50 × 50 and rolls each 15 steps, so 2,500 × 15 = 37,500 latent steps without decoding a single image. <span class="dm-tag analytic">Analytic, from the cited config</span> At batch 1 the Apple GPU is slower than one CPU thread for this model. Each operation is tiny, so kernel launch and synchronization overhead likely outweighs the arithmetic.</p>
+<p>Published models are far larger. Rebuilt with Dreamer’s widths (64 × 64 RGB, CNN depth 32, 200 deterministic, 30 stochastic, 200 hidden units), the world model has <span data-v="dreamerParams"></span> parameters before its reward, value and actor heads. DreamerV3’s Table 3 lists sizes from 12M to 400M parameters. The recurrent state grows to 8 × d units, with d from 256 to 1,536. The repository’s default 200M preset uses 8,192 recurrent units and 32 latents of 64 classes each, so its latent state is discrete rather than Gaussian. <span class="dm-tag cited">Cited config</span> <a href="https://arxiv.org/abs/2301.04104v2">DreamerV3, Table 3</a> · <a href="https://github.com/danijar/dreamerv3/blob/e01491fad6434b2245a3b8ca201dd7faedcc458c/dreamerv3/configs.yaml#L120-L153">size presets, commit e01491f</a> · <a href="https://github.com/danijar/dreamer/blob/56d4d444dfd0582b0e79dab80aebbea74c0ce40d/models.py#L84-L117">Dreamer encoder and decoder, commit 56d4d44</a>.</p>
+</section>
+
+<section id="handoff" aria-labelledby="handoff-title">
+<h2 id="handoff-title">Hand the surprise to a monitor</h2>
+<p>Surprise means the frame disagreed with the model’s expectation. It does not mean the carry is failing. In this run the wrist was more surprising than any slip and never caused a failure. A slip that starts late can still leave the block inside the tray. A slip behind the wrist stays silent until the block reappears. Drag the threshold and watch what a surprise alarm would catch and what it would raise in vain.</p>
+<div class="dm-fig" id="dm-monitor">
+  <div class="dm-controls"><label for="mon-th">Alarm when max KL after tick 1 exceeds <output id="mon-th-out"></output><input type="range" id="mon-th" min="0" max="100" step="any" value="50"></label></div>
+  <canvas class="dm-canvas" id="mon-chart" role="img" aria-label="Held-out carries placed by their largest surprise, grouped by what happened, colored by outcome. Counts are listed below."></canvas>
+  <div class="dm-legend"><span style="--c:#1f8a6d">block ended in the tray</span><span style="--c:var(--dm-slip)">block missed the tray</span><span style="--c:#2b3f45">alarm threshold</span></div>
+  <p class="dm-read" id="mon-read" aria-live="polite"></p>
+  <p class="dm-hover" id="mon-hover">Hover or tap a group to read it.</p>
+  <p class="dm-small"><span class="dm-tag model">Local model</span>Each dot is one held-out carry, scored by its largest KL after tick 1. A carry fails when the block’s final center lies outside the tray’s inner 3 cm square. The alarm counts are computed in your browser from those recorded scores.</p>
+</div>
+<p>As a failure score, surprise ranks a failed carry above a successful one with probability <b data-v="auc"></b>, the ROC-AUC. That is useful evidence and a poor verdict. A monitor that must decide whether the attempt is failing should learn from outcome labels and calibrate its alarms on successful runs. The next chapter does that with SAFE-MLP. It uses features the policy already computes, and a world model’s surprise could be one more input. <a href="safety-model.html">Continue to the learned failure monitor →</a></p>
+<div class="dm-handoff"><strong>Handoff to the monitor</strong><p>The model’s surprise rose from <span data-v="slipKL3"></span> nats at tick 3 to <span data-v="slipKL"></span> nats at tick 4, when the block began to lag the fingers. That means the world just changed in a way the model did not expect. Whether the carry is failing is a different question, for a monitor trained on outcomes.</p></div>
+<p class="dm-small">Reproduce the run, inspect its inputs, and read the agent’s observations in the <a href="../cases/block-to-tray/runs/world-model-rssm/notes.md">run record</a>. Learner feedback on this chapter is pending. <a href="../index.html#world">Comment on this chapter</a></p>
+</section>
+</main>
+<footer class="next"><a href="world.html">← World models</a><a href="../index.html#world">Discuss this model</a><a href="safety-model.html">Safety model →</a></footer>
+</body></html>

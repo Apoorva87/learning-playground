@@ -12,3 +12,19 @@
 .axis-scene{position:relative;height:3rem;margin:.6rem 0}.axis-track{position:absolute;top:50%;width:100%;border-top:2px dashed #8cafb7}.origin,.action-marker{position:absolute;top:calc(50% - .5rem);width:1rem;height:1rem;transform:translateX(-50%);background:#e7c48c}.origin{left:50%;border-radius:50%}.action-marker{background:#7ba9f0;border:1px solid #e5eff9}
 #cache-parts{display:flex;height:2.2rem;max-width:37rem;background:#2b4d59;margin:1rem 0}#cache-parts>*{height:100%;display:block}#cache-parts i{background:#71b5c5}#cache-parts b{background:#e5c088}
 @media(max-width:620px){.vla-patches,.activation-layout{grid-template-columns:1fr}.vla-figure canvas{max-width:240px;margin:auto}.att-row{grid-template-columns:7rem 1fr 2.7rem}}
+/* Real OpenVLA-7B run on the shared Bridge frame */
+.vla-source{font-size:.8rem;color:#bfe0d9;margin:.2rem 0 .6rem}
+.attn-layout{display:grid;grid-template-columns:minmax(175px,310px) 1fr;gap:clamp(1rem,4vw,2.4rem);align-items:start}
+#attn-token{margin:0 0 .4rem}#attn-token button{font-size:.82rem;padding:.25rem .5rem}
+#attn-split,#vla-time-bar{display:flex;height:1rem;border-radius:3px;overflow:hidden;background:#2b4d59;margin:.5rem 0}
+#attn-split span,#vla-time-bar span{display:block;height:100%;min-width:2px}
+.attn-bos{background:#8c9da3}.attn-image{background:#f3b36b}.attn-text{background:#7cc9ba}.attn-actions{background:#b79ae0}
+.attn-key{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.78rem;color:#c6dfde;margin:0}.attn-key i{display:inline-block;width:.7rem;height:.7rem;margin-right:.3rem;vertical-align:-.05rem}
+#attn-mass,#attn-readout{font-size:.9rem;margin:.45rem 0}
+.vt-dino{background:#78ceba}.vt-sig{background:#beaad6}.vt-proj{background:#efc58a}.vt-pre{background:#e48d6a}.vt-dec{background:#71b5c5;border-left:1px solid #193845}
+#vla-time-list,#vla-memory{font-size:.88rem;margin:.4rem 0}
+.real-action{overflow-x:auto}.real-action table{color:#ecf6f5;font-size:.86rem;margin:.4rem 0;min-width:34rem}
+.real-action th,.real-action td{border-bottom:1px solid #3c6370;padding:.35rem .5rem}.real-action thead th{background:#254d58;color:#cfe6e2}
+.real-action tbody tr{cursor:pointer}.real-action tbody tr[aria-selected=true]{background:#2f5a66}.real-action tbody tr:focus-visible{outline:2px solid #eed3a3}
+#real-action-detail{font-size:.88rem;margin:.4rem 0 0}
+@media(max-width:620px){.attn-layout{grid-template-columns:1fr}}

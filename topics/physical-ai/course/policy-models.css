@@ -1,0 +1,62 @@
+/* Comparison chart, ACT figures and the two-speed timeline for the policy chapter. */
+.pm-figure,.act-figure,.sp-figure{margin:1.1rem 0;padding:clamp(.7rem,2vw,1.1rem);border:1px solid #b5cbc4;border-radius:.6rem;background:#f4f8f6}
+.pm-controls,.act-controls,.sp-controls{display:flex;flex-wrap:wrap;gap:.55rem 1.2rem;align-items:center;margin:0 0 .6rem}
+.pm-seg{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.pm-seg>span{font-size:.82rem;font-weight:650;color:#4b6a6f;margin-right:.15rem}
+.pm-seg button,.act-controls button{font-size:.86rem;padding:.28rem .6rem}
+.pm-seg button[aria-pressed=true],.act-controls button[aria-pressed=true]{background:#194954;color:#fff;border-color:#194954}
+.pm-controls label,.act-controls label,.sp-controls label{display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:650;color:#244b52;flex-wrap:wrap}
+#pm-chart{display:block;width:100%;height:auto;background:#fbfdfc;border-radius:.35rem}
+.pm-plot{fill:#fbfdfc;stroke:#c3d3d2}
+.pm-grid{stroke:#e3ecec}
+.pm-strip{stroke:#c3d3d2;stroke-dasharray:4 4}
+.pm-tick{font:500 12px system-ui,sans-serif;fill:#5b787d}
+.pm-axis{font:650 13px system-ui,sans-serif;fill:#244b52}
+.pm-label{font:700 13px system-ui,sans-serif;fill:#17343d;paint-order:stroke;stroke:#fbfdfc;stroke-width:3px}
+.pm-point{cursor:pointer;outline:none}
+.pm-point circle{fill-opacity:.82;stroke:#fff;stroke-width:1.5}
+.pm-point circle.pm-missing{fill-opacity:.25;stroke-dasharray:3 2;stroke:#5b787d}
+.pm-point .pm-range{stroke-width:5;stroke-linecap:round;opacity:.35}
+.pm-point.on circle{stroke:#0d2c33;stroke-width:3}
+.pm-point:focus-visible circle{stroke:#a84618;stroke-width:3}
+.pm-point.dim{opacity:.15;pointer-events:none}
+.pm-key{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.82rem;color:#3d5f64;margin:.5rem 0 0;padding:0;list-style:none}
+.pm-key li{display:flex;align-items:center;gap:.35rem;max-width:none}
+.pm-key i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%}
+.pm-card{border-left:3px solid #194954;background:#fff;padding:.55rem .85rem;margin:.7rem 0 .2rem}
+.pm-card h3{margin:.1rem 0 .3rem;font-size:1.05rem}
+.pm-card p{margin:0;font-size:.92rem}
+.pm-go{display:inline-block;margin:.55rem 0 0;font-weight:700}
+.pm-table{font-size:.84rem}
+.pm-table td{min-width:6.6rem}
+.pm-table td:first-child{min-width:5.5rem}
+.pm-table td:last-child{min-width:10rem}
+.pm-table{font-size:.82rem}
+.pm-table tr{cursor:pointer}
+.pm-table tr.on td{background:#e8f2ef}
+.pm-table tr.pm-hide{display:none}
+.pm-table small{font-size:.78rem}
+.pm-kind{display:inline-block;font-size:.76rem;font-weight:700;color:var(--k);border:1px solid var(--k);border-radius:3px;padding:0 .3rem;margin-bottom:.15rem}
+.act-flow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:1rem;margin:.4rem 0}
+.act-lane{border:1px dashed #9db7b4;border-radius:.5rem;padding:.6rem .7rem;background:#fff;transition:opacity .2s}
+.act-policy{border-style:solid;border-color:#5f8f96}
+.act-tag{font-size:.78rem;font-weight:750;letter-spacing:.03em;text-transform:uppercase;color:#6a4c93;margin:0 0 .45rem}
+.act-policy .act-tag{color:#1b6f64}
+.act-box{border:1px solid #b9ced2;border-radius:.35rem;padding:.4rem .55rem;font-size:.88rem;background:#f6faf9;margin:0 0 .35rem;position:relative}
+.act-box+.act-box::before{content:'↓';position:absolute;left:50%;top:-.78rem;font-size:.75rem;color:#5b787d;line-height:1}
+.act-box.act-z{border-color:#6a4c93;background:#f3eef9}
+.act-box.act-out{border-color:#1b6f64;background:#e8f2ef;font-weight:650}
+.act-flow[data-mode=test] .act-enc{opacity:.32}
+.act-flow[data-mode=test] .act-policy .act-zin{border-color:#6a4c93;background:#f3eef9}
+#act-mode-note,#act-arith{font-size:.92rem;margin:.4rem 0 0}
+#act-ens,#sp-timeline{display:block;width:100%;border-radius:.35rem;background:#fbfdfc}
+.act-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem 1rem;margin:.6rem 0 0}
+.act-sliders label{display:grid;gap:.1rem;font-size:.86rem;font-weight:650;color:#244b52}
+.act-sliders input,.act-sliders select{width:100%}
+.act-sliders label output{font-weight:500;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.pm-readout{display:block;font-variant-numeric:tabular-nums;font-size:.92rem;color:#1d4249;min-height:2.6em;margin:.5rem 0 0}
+.sp-controls input[type=range]{width:min(16rem,60vw)}
+@media(max-width:700px){
+  .act-flow{grid-template-columns:1fr}
+  .act-sliders{grid-template-columns:1fr}
+}

@@ -41,16 +41,28 @@ const { chromium } = require('../../looped-transformers/tests/node_modules/playw
       if(shots && illustratedExamples.has(chapter+':'+step)){
         await page.screenshot({path:path.join(shots,'physical-reader-'+chapter+'.png')});
       }
+      if(step==='0'){
+        // Every chapter opens with where the block is, what arrives and what it hands on.
+        assert.ok(await page.locator('.story-moment .journey-track').isVisible(),'journey track at '+where);
+        assert.ok(await page.locator('.story-card.out').isVisible(),'hand-on card at '+where);
+        assert.equal(await page.locator('.story-previously').count(),chapter===dirs[0]?0:1,'recap at '+where);
+      }
       const section=page.locator('main > section:visible'), opening=page.locator('.reader-opening:visible');
       assert.equal((await section.count())+(await opening.count()),1,'one scene at '+where);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+where);
-      const next=page.locator('.reader-next');if((await next.textContent()).includes('Finish')){await next.click();break;}
+      const next=page.locator('.reader-next');
+      if(await page.locator('.reader-handoff:visible').count()){
+        const onward=await page.locator('.handoff-next').getAttribute('href');
+        const nextId=dirs[dirs.indexOf(chapter)+1]||dirs[0];
+        assert.ok(onward.startsWith(nextId+'.html'),'handoff from '+chapter+' points to '+onward);
+      }
+      if((await next.textContent()).includes('Finish')){await next.click();break;}
       await Promise.all([page.waitForURL(u=>u.href!==where),next.click()]);
-      if(visited.size>110)throw Error('Unbounded reading route');
+      if(visited.size>180)throw Error('Unbounded reading route');
     }
     assert.deepEqual(Object.keys(sceneCounts),dirs);
     assert.ok(page.url().endsWith('#progress'));
-    await page.locator('#resume-story').click();assert.ok(page.url().includes('evaluation.html?step='));
+    await page.locator('#resume-story').click();assert.ok(page.url().includes(dirs.at(-1)+'.html?step='));
     await page.goto(new URL('course/openvla.html?step=2',root).href);
     await page.getByRole('button',{name:'Compress',exact:true}).click();
     await page.locator('#channel').selectOption('3');
@@ -62,10 +74,11 @@ const { chromium } = require('../../looped-transformers/tests/node_modules/playw
     await page.locator('.reader-prev').click();await page.locator('#patch-address').fill('255');
     assert.match(await page.locator('#patch-coordinate').textContent(),/Row 255 at \(15, 15\)/);
     await page.locator('.reader-menu summary').click();await page.locator('.reader-contents').getByRole('link',{name:/Seven coordinates/}).click();
-    await page.locator('#token-id').selectOption('31936');assert.match(await page.locator('#decoded-action').textContent(),/8.996/);
+    await page.locator('#token-id').selectOption('31936');assert.match(await page.locator('#decoded-action').textContent(),/Δx -1\.004 cm/);
     await page.goto(new URL('course/body.html?step=0',root).href);
-    await page.locator('.reader-menu summary').click();await page.locator('.reader-contents a').filter({hasText:'Marigold'}).first().click();
-    await page.locator('.reader-prev').click();assert.ok(page.url().includes('state.html?step=last'));
+    await page.locator('.reader-menu summary').click();await page.locator('.reader-contents a').filter({hasText:'The uncertain grasp'}).first().click();
+    await page.locator('.reader-prev').click();assert.ok(page.url().includes('control.html?step=last'));
+    await page.locator('.reader-next').click();assert.ok(page.url().includes('state.html?step=0'));
     await page.locator('.reader-comment').click();await page.locator('details#state[open]').waitFor();
     assert.match(await page.locator('#notes-state form').innerText(),/This note refers to/);
     if(root.startsWith('file:')){

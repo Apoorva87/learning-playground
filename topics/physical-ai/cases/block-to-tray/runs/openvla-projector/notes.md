@@ -4,6 +4,8 @@
 
 The learner asked for an illustrated architecture with detailed treatment of compute. The shared task is one blue block going into a tray. The visual interface lets the learner select a patch, compare the three matrices, inspect measured activation channels and decode one supplied action token.
 
+**Update, November 29, 2026:** by default the projector page now shows the released OpenVLA-7B weights running on a real BridgeData V2 frame. See the [real-frame run record](../openvla-real/notes.md). This seeded capture stays unchanged for reproducibility and remains selectable on the page as “Seeded random · earlier run”.
+
 ## Reproduce
 
 Use the playground’s PyTorch Profiler environment and the pinned [OpenVLA checkout](https://github.com/openvla/openvla/tree/c8f03f48af692657d3060c19588038c7220e9af9). From the repository root run the following with the path to that checkout.

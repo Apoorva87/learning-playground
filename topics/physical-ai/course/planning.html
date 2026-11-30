@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Task and motion planning · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="planning-figures.css"><script src="planning-search.js" defer></script>
-<link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="story-labs.js"></script><script defer src="reader.js"></script></head>
+  <title>Task and motion planning · Physical AI</title><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="planning-figures.css"><link rel="stylesheet" href="planning-arm.css"><script src="planning-search.js" defer></script>
+<script defer src="scene.js"></script><script defer src="planning-geometry.js"></script><script defer src="planning-arm.js"></script>
+<link rel="stylesheet" href="reader.css"><script defer src="story-data.js"></script><script defer src="story-figures.js"></script><script defer src="reader.js"></script></head>
 <body>
 <header><nav aria-label="Course navigation"><a href="../index.html#map">← Physical AI field guide</a></nav></header>
 <main>
 <p class="kicker">Task &amp; motion planning · Deep dive</p>
 <h1>Find a way to the tray</h1>
-<p class="lede">The instruction gives a destination. The blue block still has to pass a fixture on the table. How does the robot choose a grasp and route that work together?</p>
+<p class="lede">The policy’s first command points straight at the tray, and straight through the fixture 6 cm along the way. How does the robot choose a grasp and a route that work together, and that the arm can actually reach?</p>
 <section>
   <h2>Turn the goal into preconditions</h2>
-  <p>A policy can nominate the block, a grasp or a short action sequence. In a modular stack the planner also receives a scene estimate, the arm’s joint state and a goal region. For our tray, the release goal includes a centered block at x = 12 cm, a suitable height and an open gripper after placement. The task planner works backward from the facts each action needs.</p>
+  <p>The previous chapter’s policy nominated a direction: +1.004 cm straight toward the tray. A policy can also nominate the block, a grasp or a short action sequence. In a modular stack the planner also receives a scene estimate, the arm’s joint state and a goal region. For our tray, the release goal includes a centered block at x = 12 cm, a suitable height and an open gripper after placement. The task planner works backward from the facts each action needs.</p>
   <div class="table-wrap"><table><thead><tr><th>Subgoal</th><th>Required fact</th><th>What changes</th></tr></thead><tbody>
   <tr><td>Approach and grasp</td><td>Open fingers can reach a candidate pose.</td><td>Close the fingers and verify the grasp before marking the block attached.</td></tr>
   <tr><td>Lift and carry</td><td>The grasp is secure and the payload clears the table.</td><td>Plan the swept volume of arm, fingers and attached block.</td></tr>
@@ -22,8 +23,17 @@
 </section>
 <section>
   <h2>When is a motion feasible?</h2>
-  <p>Inverse kinematics (IK) finds joint configurations q whose forward kinematics give the requested gripper pose. For a two-link planar arm with 8 cm links and base at (0,0), the tray center (12,0) gives cos(q₂) = (12² − 8² − 8²)/(2 × 8 × 8) = 0.125. The two elbow configurations have q₂ ≈ ±82.8° and q₁ ≈ ∓41.4°. The gripper reaches the same point with two different link placements. A target at (17,0) exceeds the arm’s 16 cm reach.</p>
-  <figure class="story-instrument" data-instrument="ik"><label>Choose an elbow configuration <select><option value="0">Upper elbow</option><option value="1">Lower elbow</option><option value="2">Beyond reach</option></select></label><canvas width="640" height="205" role="img" aria-label="Choose an elbow configuration"></canvas><figcaption><output aria-live="polite"></output></figcaption></figure>
+  <p>Inverse kinematics (IK) finds joint configurations q whose forward kinematics give the requested gripper pose. Use the arm from the first chapter: two 8 cm links with the shoulder at the base-frame origin. The tray center sits at (12, 6) cm in that frame, 13.4 cm from the shoulder, so cos(q₂) = (12² + 6² − 8² − 8²)/(2 × 8 × 8) = 52/128 ≈ 0.406. One elbow configuration has q₂ ≈ +66.0° and q₁ ≈ −6.5°. The other has q₂ ≈ −66.0° and q₁ ≈ +59.6°. The gripper reaches the same point with two different link placements. A tray moved to (12, 11) would sit 16.3 cm from the shoulder, beyond the arm’s 16 cm reach.</p>
+  <figure class="pa-figure" aria-labelledby="pa-ik-cap">
+    <div class="pa-controls">
+      <div class="pa-seg" role="group" aria-label="Gripper target"><span>Target</span><button type="button" data-ik-target="pickup" aria-pressed="false">Pickup (12, −6)</button><button type="button" data-ik-target="tray" aria-pressed="true">Tray (12, 6)</button><button type="button" data-ik-target="moved" aria-pressed="false">Tray moved to (12, 11)</button></div>
+      <div class="pa-seg" role="group" aria-label="Elbow solution"><span>Elbow</span><button type="button" data-ik-elbow="both" aria-pressed="true">Both</button><button type="button" data-ik-elbow="A" aria-pressed="false">A · q₂ &gt; 0</button><button type="button" data-ik-elbow="B" aria-pressed="false">B · q₂ &lt; 0</button></div>
+    </div>
+    <canvas id="pa-ik" role="img" aria-label="Top view of the two-link arm reaching the tray with both elbow solutions."></canvas>
+    <output id="pa-ik-out" class="pa-readout" aria-live="polite"></output>
+    <figcaption id="pa-ik-cap">Top view of the base frame, turned to match the carry strip: pickup on the left, tray on the right, shoulder above. Base x points down the page, toward the post. Drag anywhere to move the gripper target. The browser solves both angles from the two 8 cm link lengths. Links are drawn 1.6 cm wide with the 2 cm block in the gripper. Either one turns red if it would overlap the post.</figcaption>
+  </figure>
+  <p>Try the pickup. Its two solutions mirror the tray’s: q₂ ≈ +66.0° with q₁ ≈ −59.6°, or q₂ ≈ −66.0° with q₁ ≈ +6.5°. When elbow A holds the tray, its elbow tucks toward the post. When elbow B holds the pickup, its elbow does the same. A planner has to choose a solution at each end, and that choice decides whether the motion between them must swing the elbow across.</p>
 <p>Each candidate must meet joint limits and avoid collision along the whole path, including the payload. Joint speed and acceleration limits shape the time assigned to each segment. A collision-free goal by itself leaves the intervening motion unresolved. MoveIt exposes goal and path constraints, checks self-collision and attached objects, and can use OMPL for geometric planning. One example, RRT-Connect, grows search trees from the start and goal and tries to connect them through valid motion. <a href="https://moveit.picknik.ai/main/doc/concepts/motion_planning.html">MoveIt motion planning</a> · <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL’s RRT-Connect implementation</a>.</p>
 </section>
 <section class="demo" aria-labelledby="route-title">
@@ -39,6 +49,63 @@
   <p><strong>Try it.</strong> Clear the crossing. Predict the length, then block the center. With zero penalty the upper and lower detours are equally short. Add the upper lane cost and inspect the chosen route. After executing a move, block the entire crossing. What can the controller execute now?</p>
   <p>This browser runs Dijkstra’s shortest-path search from the current block position on the displayed 35-node graph. Every step has a nonnegative cost. The algorithm repeatedly expands the least costly discovered route to an unvisited node until it reaches the tray or exhausts the reachable nodes. The forbidden cells are hard constraints. The lane cost ranks feasible routes. This simple grid represents center positions and omits the full arm geometry and dynamics.</p>
 </section>
+<section class="demo" aria-labelledby="cspace-title">
+  <h2 id="cspace-title">Map every arm pose at once</h2>
+  <p>The grid moved a block center and ignored the arm. The arm has only two joint angles, so every pose is one point (q₁, q₂) in a square. Paint a point if the arm, posed there, overlaps the post. The painted region is the <em>configuration-space obstacle</em>. A collision-free motion is any curve through the unpainted part. The post is a small disc on the table. In this square it becomes a curved band, because one disc can be hit by many different link placements.</p>
+  <figure class="pa-figure">
+    <div class="pa-controls">
+      <label>What can touch the post?<select data-pa-mode><option value="short" selected>Low fixture · only the held block</option><option value="tall">Tall post · links and block</option></select></label>
+      <div class="pa-seg" role="group" aria-label="Jump to a pose"><span>Pose</span><button type="button" data-cs-pose="pA">P·A</button><button type="button" data-cs-pose="pB">P·B</button><button type="button" data-cs-pose="tA">T·A</button><button type="button" data-cs-pose="tB">T·B</button><button type="button" data-cs-pose="mid">Halfway, same elbow</button><button type="button" data-cs-pose="straight">Straight at the post</button></div>
+    </div>
+    <div class="pa-pair">
+      <div><p class="pa-pane-title">Configuration space · drag to pick (q₁, q₂)</p><canvas id="pa-cs-map" role="img" aria-label="Configuration-space map"></canvas></div>
+      <div><p class="pa-pane-title">Workspace · the same pose from above</p><canvas id="pa-cs-arm" role="img" aria-label="Arm at the chosen pose"></canvas></div>
+    </div>
+    <div class="pa-sliders">
+      <label for="pa-q1"><span>Shoulder q₁ <output id="pa-q1-out" for="pa-q1"></output></span><input id="pa-q1" type="range" min="-180" max="180" step="0.5"></label>
+      <label for="pa-q2"><span>Elbow q₂ <output id="pa-q2-out" for="pa-q2"></output></span><input id="pa-q2" type="range" min="-180" max="180" step="0.5"></label>
+    </div>
+    <output id="pa-cs-out" class="pa-readout" aria-live="polite"></output>
+    <ul class="pa-legend">
+      <li><i style="background:#f6faf9"></i>free</li><li><i style="background:#e8ad86"></i>link 2 on the post</li><li><i style="background:#b23b25"></i>held block on the post</li><li><i style="background:#d9e2e2"></i>joint limit, |q₂| &gt; 160°</li><li><i style="background:#2f5f66;height:2px"></i>direct joint move P·A → T·A, red where it collides</li>
+    </ul>
+    <figcaption id="pa-cs-share"></figcaption>
+  </figure>
+  <p><strong>Try it.</strong> Press <em>Halfway, same elbow</em>. Keeping q₂ = +66.0° and turning only the shoulder carries the gripper along a circle of radius 13.4 cm around the shoulder. That circle passes 1.4 cm beyond the post’s center, so the held block meets the post halfway. The direct joint move fails for the same reason as the policy’s straight line. Then switch to the tall post. Link 2 now paints a wide band. Link 1 never does: with its half-width it reaches 8.8 cm, short of the post’s near edge at 10.5 cm.</p>
+  <p>The two models leave different gaps. With the tall post, the only free way past is to fold the elbow so the whole gripper passes between the shoulder and the post, within about 9.1 cm of the shoulder. That is the carry frame’s upper lane. With the low fixture, the links ride above it, and a second gap opens on the far side, 14.7 to 16 cm out. That is the lower lane the following chapters draw. These radii come from a 0.25° sweep that uses this page’s geometry code.</p>
+  <p><small>Computed in this browser: 180 × 180 poses at 2° spacing, each checked against the post exactly. Teaching assumptions: 1.6 cm-wide links, a 2 cm square block centered in the gripper and aligned with link 2, hard stops at q₁ = ±180° (the shoulder does not wrap around) and |q₂| ≤ 160° (beyond that the folded links would overlap). The tray, the table and the second dimension of height are left out.</small></p>
+</section>
+<section class="demo" aria-labelledby="rrt-title">
+  <h2 id="rrt-title">Grow two trees until they meet</h2>
+  <p>Two joints can be gridded. Seven cannot, so practical arm planners sample instead. RRT-Connect grows one tree from the start pose and one from the goal pose. <a href="https://doi.org/10.1109/ROBOT.2000.844730">Kuffner and LaValle, ICRA 2000</a> · <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL implementation</a>.</p>
+  <ol class="pa-steps">
+    <li><strong>Sample</strong> a random pose inside the joint limits. The seed fixes the sequence.</li>
+    <li><strong>Extend</strong> the active tree one 8° step from its nearest node toward the sample, if that short segment is free. Each segment is checked every 1°.</li>
+    <li><strong>Connect</strong> the other tree greedily toward the new node, step after step, until it reaches the node or hits paint.</li>
+    <li><strong>Swap</strong> the two trees’ roles and repeat until they touch.</li>
+  </ol>
+  <figure class="pa-figure">
+    <div class="pa-controls">
+      <label>Start<select id="pa-start"><option value="A" selected>Pickup · elbow A</option><option value="B">Pickup · elbow B</option></select></label>
+      <label>Goal<select id="pa-goal"><option value="A" selected>Tray · elbow A</option><option value="B">Tray · elbow B</option></select></label>
+      <label>Post<select data-pa-mode><option value="short" selected>Low fixture</option><option value="tall">Tall post</option></select></label>
+      <label>Seed<input id="pa-seed" type="number" min="1" max="99999" step="1" value="1"></label>
+      <label class="pa-check"><input type="checkbox" data-pa-margin> Keep 5° from the straight arm</label>
+    </div>
+    <div class="pa-actions"><button type="button" id="pa-step">Step</button><button type="button" id="pa-play" class="primary" aria-pressed="false">Grow</button><button type="button" id="pa-finish">Finish</button><button type="button" id="pa-reset">Reset</button><button type="button" id="pa-next-seed">Next seed</button>
+      <label class="pa-check">Show<select id="pa-show"><option value="smooth" selected>shortcut path</option><option value="raw">raw tree path</option></select></label></div>
+    <div class="pa-pair" style="margin-top:.7rem">
+      <div><p class="pa-pane-title">Configuration space · both trees</p><canvas id="pa-rrt-map" role="img" aria-label="Configuration space with two search trees"></canvas></div>
+      <div><p class="pa-pane-title">Workspace · the arm at the cursor</p><canvas id="pa-rrt-arm" role="img" aria-label="Arm on the planned path"></canvas></div>
+    </div>
+    <label class="pa-scrub" for="pa-scrub"><span>Move along the path <output id="pa-scrub-out" for="pa-scrub"></output></span><input id="pa-scrub" type="range" min="0" max="1000" value="0" disabled></label>
+    <p id="pa-rrt-status" class="pa-status" role="status"></p>
+    <ul class="pa-legend"><li><i style="background:#087e77"></i>start tree</li><li><i style="background:#6a4c93"></i>goal tree</li><li><i style="background:#1c3a40;height:2px"></i>raw path</li><li><i style="background:#c47f12;height:4px"></i>shortcut path · dashed gripper trace</li></ul>
+  </figure>
+  <p><strong>Shortcutting.</strong> Each tree edge heads toward a random sample, so the joined path zigzags. Pick two points on it. If the straight joint-space segment between them is free, replace everything in between with that segment. Two hundred seeded attempts usually leave a few waypoints and much less joint travel. <a href="https://doi.org/10.1109/ROBOT.2010.5509683">Hauser and Ng-Thow-Hing, ICRA 2010</a> · <a href="https://doi.org/10.1177/0278364907079280">Geraerts and Overmars, IJRR 2007</a>.</p>
+  <p><strong>Can the elbow switch sides?</strong> Elbow A has q₂ &gt; 0 and elbow B has q₂ &lt; 0. Any path between them must cross q₂ = 0, the straight arm, because folding past |q₂| = 160° is ruled out. On that line the gripper sits at the full 16 cm reach. With the low fixture the straight arm never touches the post, so the branches connect; try pickup A to tray B. With the tall post the straight arm hits the post for |q₁| &lt; 11°, yet it can still cross elsewhere. Now tick <em>Keep 5° from the straight arm</em>. Controllers often avoid that line because the arm loses a direction of motion there (the Jacobian determinant 8 · 8 · sin q₂ is zero). The band cuts the square in two. A start on one elbow can no longer reach a goal on the other, and the search runs out its 3,000-iteration budget.</p>
+  <p><small>Computed in this browser with a seeded generator: the same seed, start, goal and post always grow the same trees. Step size, check resolution, iteration budget and shortcut attempts are teaching choices.</small></p>
+</section>
 <section class="demo" aria-labelledby="mpc-title">
   <h2 id="mpc-title">Replan from the latest measurement</h2>
   <p>A model-predictive controller can solve a short-horizon problem repeatedly. Consider just the final horizontal approach. A candidate command can advance 0, 1 or 2 cm, with predicted motion x′ = x + u. For two commands, balance the squared terminal distance to the tray against movement effort in this illustrative objective.</p>
@@ -48,9 +115,43 @@
   <details><summary>See all nine command pairs ranked by cost</summary><div class="table-wrap"><table><thead><tr><th>Commands (cm)</th><th>End x (cm)</th><th>Cost (cm²)</th></tr></thead><tbody id="mpc-candidates"></tbody></table></div></details>
   <p>Start at 9 cm. The chosen pair begins with +2 cm and predicts x = 11 cm after its first move. Suppose the sensor reports 10 cm. Select that measurement. The controller discards the old tail and solves a fresh two-step problem, now favoring two smaller corrections. This repeated solve is the receding-horizon idea. It requires a model and enough compute to finish before the next command is due. <a href="https://underactuated.mit.edu/trajopt.html">Tedrake, Trajectory Optimization, Model-Predictive Control</a>.</p>
 </section>
+<section aria-labelledby="heavy-title">
+  <h2 id="heavy-title">Where planning gets computationally heavy</h2>
+  <p>This chapter’s planner is light. It has two joints and one post, and its 32,400-pose map takes your browser milliseconds. A seven-joint arm gridded at the same 2° spacing would need 180⁷ ≈ 6 × 10¹⁵ poses (an analytic count). Real planners therefore sample, optimize or parallelize, and some search over the task as well as the motion.</p>
+  <div class="table-wrap"><table class="pa-compute"><thead><tr><th>Family</th><th>What it searches or improves</th><th>What it returns</th><th>Reported scale</th></tr></thead><tbody>
+  <tr><td>Sampling · RRT-Connect</td><td>Random joint poses joined by collision-checked segments, from both ends.</td><td>A feasible path, jagged until smoothed. It is not optimal.</td><td>The cost grows with collision checks per edge. See the <a href="https://ompl.kavrakilab.org/classompl_1_1geometric_1_1RRTConnect.html">OMPL planner</a>.</td></tr>
+  <tr><td>Trajectory optimization · CHOMP</td><td>A whole discretized trajectory, improved by functional gradients that trade “between a smoothness and an obstacle avoidance component”.</td><td>A smooth trajectory that is locally optimal. It can stall in a poor local minimum.</td><td><a href="https://doi.org/10.1109/ROBOT.2009.5152817">Ratliff et al., ICRA 2009</a> · <a href="https://doi.org/10.1177/0278364913488805">Zucker et al., IJRR 2013</a></td></tr>
+  <tr><td>Trajectory optimization · TrajOpt</td><td>Sequential convex optimization that “penalizes collisions with a hinge loss” and checks continuous-time safety between waypoints.</td><td>A locally optimal, collision-free trajectory.</td><td><a href="https://www.roboticsproceedings.org/rss09/p31.pdf">Schulman et al., RSS 2013</a> · <a href="https://doi.org/10.1177/0278364914528132">IJRR 2014</a></td></tr>
+  <tr><td>GPU-parallel · cuRobo</td><td>Many inverse-kinematics and trajectory-optimization seeds at once on a GPU, plus a parallel geometric planner.</td><td>Collision-free, minimum-jerk trajectories.</td><td>The authors report solving “within 50ms on average” and geometric paths “within 20 ms on a modern desktop machine with NVIDIA RTX 4090”. <a href="https://arxiv.org/abs/2310.17274">Sundaralingam et al., 2023</a></td></tr>
+  <tr><td>Task and motion planning · PDDLStream</td><td>Discrete action sequences together with grasps, poses and motions drawn from black-box samplers.</td><td>A plan skeleton with every continuous parameter bound.</td><td>Combinatorial search, with a motion query per candidate. <a href="https://doi.org/10.1609/icaps.v30i1.6739">Garrett et al., ICAPS 2020</a> · <a href="https://doi.org/10.1146/annurev-control-091420-084139">survey, 2021</a></td></tr>
+  </tbody></table></div>
+  <p>The first page of this chapter was a small task-and-motion problem: a grasp choice that fails during lowering sends the search back to the task level. The survey describes such problems as mixing “discrete task planning, discrete–continuous mathematical programming, and continuous motion planning”. Repeated model-predictive solves sit at the same end of the scale whenever each solve must finish before the next command is due. The next chapter tries a different trade: a learned model proposes whole trajectories, and a check still accepts or rejects them.</p>
+</section>
+<section class="demo" aria-labelledby="timing-title">
+  <h2 id="timing-title">Attach a clock to the path</h2>
+  <p>The shortcut path is a list of joint-space waypoints with no times. Time parameterization assigns a time to every point while keeping each joint within a speed limit v<sub>max</sub> and an acceleration limit a<sub>max</sub>. Here each straight segment gets a trapezoidal velocity profile. The arm accelerates at a<sub>max</sub>, cruises at v<sub>max</sub> and decelerates to rest at the next waypoint. The joint that must turn farther sets the segment’s duration. The other joint is scaled to arrive at the same moment, so the arm stays on the planned joint-space segment.</p>
+  <p class="formula">D = max<sub>j</sub> |Δq<sub>j</sub>| · T = D / v<sub>max</sub> + v<sub>max</sub> / a<sub>max</sub> if D ≥ v<sub>max</sub>² / a<sub>max</sub>, otherwise T = 2√(D / a<sub>max</sub>)<br>q*(t) = q<sub>start</sub> + Δq · s(t) / D · q̇*(t) = Δq · ṡ(t) / D</p>
+  <figure class="pa-figure">
+    <div class="pa-sliders">
+      <label for="pa-vmax"><span>Joint speed limit v<sub>max</sub> <output id="pa-vmax-out" for="pa-vmax"></output></span><input id="pa-vmax" type="range" min="60" max="400" step="10" value="180"></label>
+      <label for="pa-amax"><span>Joint acceleration limit a<sub>max</sub> <output id="pa-amax-out" for="pa-amax"></output></span><input id="pa-amax" type="range" min="300" max="4000" step="50" value="1200"></label>
+    </div>
+    <div class="pa-time" style="margin-top:.7rem">
+      <div><p class="pa-pane-title">Timed reference · both joints</p><canvas id="pa-time-plot" role="img" aria-label="Plots of the timed joint reference"></canvas></div>
+      <div><p class="pa-pane-title">Arm at time t</p><canvas id="pa-time-arm" role="img" aria-label="Arm at the selected time"></canvas></div>
+    </div>
+    <label class="pa-scrub" for="pa-t"><span>Time t <output id="pa-t-out" for="pa-t"></output></span><input id="pa-t" type="range" min="0" max="1000" value="350"></label>
+    <output id="pa-time-out" class="pa-readout" aria-live="polite"></output>
+    <figcaption id="pa-time-source"></figcaption>
+  </figure>
+  <details><summary>Read the reference at each 100 ms decision tick</summary><div class="table-wrap"><table class="pa-table"><thead><tr><th>t (s)</th><th>q₁* (°)</th><th>q₂* (°)</th><th>q̇₁* (°/s)</th><th>q̇₂* (°/s)</th><th>Gripper (cm)</th></tr></thead><tbody id="pa-ticks"></tbody></table></div></details>
+  <p>This pair, q*(t) and q̇*(t), is the timed reference handed to the control chapter. Every millisecond its servo looks up the desired angle for that instant, subtracts the measured angle, and adds a gain times that error to the planned velocity. <a href="control.html">See the controller track it</a>. Lower a<sub>max</sub> and watch each segment stretch. Then look for limits that fit the story’s 0.6 s carry, the time a straight 12 cm line takes at 20 cm/s.</p>
+  <p>Coming to rest at every waypoint is simple but slow. Time-optimal methods keep moving through corners within the same limits. Examples are time-optimal trajectory generation, the default in MoveIt 2, and reachability-based TOPP-RA. <a href="https://www.roboticsproceedings.org/rss08/p27.pdf">Kunz and Stilman, RSS 2012</a> · <a href="https://moveit.picknik.ai/main/doc/examples/time_parameterization/time_parameterization_tutorial.html">MoveIt time parameterization</a> · <a href="https://arxiv.org/abs/1707.07239">Pham and Pham, TOPP-RA</a>.</p>
+  <p><small>Computed in this browser from the path on the tree page. The speed and acceleration limits are teaching assumptions. The profile ignores torque limits, link dynamics and jerk. The gripper speed comes from the arm’s Jacobian.</small></p>
+</section>
 <section>
   <h2>Hand a timed reference to control</h2>
-  <p>A geometric plan is an ordered path. Add a clock to obtain target joint positions q*(t) and velocities. The controller compares them with encoder readings and commands the actuators to track the next setpoint. Small tracking errors can be corrected locally. A fallen block invalidates the task’s “holding” precondition and calls for a fresh state estimate and a new task decision. <a href="control.html">Continue to feedback control and runtime →</a></p>
+  <p>A geometric plan is an ordered path. Add a clock to obtain target joint positions q*(t) and velocities, as the previous page did for both joints. The controller compares them with encoder readings and commands the actuators to track the next setpoint. <a href="control.html">The control chapter</a> follows that reference on its 1 kHz loop. Small tracking errors can be corrected locally. A fallen block invalidates the task’s “holding” precondition and calls for a fresh state estimate and a new task decision. <a href="diffuser.html">Next, let a generative model draw the whole route →</a></p>
 </section></main>
-<footer class="next"><a href="policy.html">← Policies &amp; VLA models</a><a href="../index.html#planning">Discuss this module</a><a href="control.html">Feedback control →</a></footer>
+<footer class="next"><a href="openvla.html">← Inside OpenVLA</a><a href="../index.html#planning">Discuss this module</a><a href="diffuser.html">Inside Diffuser →</a></footer>
 </body></html>

@@ -1,0 +1,98 @@
+/* Body chapter figures. SVGs are drawn at the container's pixel width, so text stays legible on phones. */
+.bx-svg,.fk-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.bx-svg text,.fk-svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#25443c}
+.bx-title{font-weight:700}
+.bx-note{fill:#4c6d6f}
+.bx-value{font-weight:650;fill:#183b43;font-variant-numeric:tabular-nums}
+.bx-warm{fill:#a8661a;font-weight:650}
+.bx-alarm{fill:#b23b25;font-weight:750}
+.fk-axis,.fk-tick,.fk-note{fill:#5d7a72}
+.fk-label{fill:#25443c;font-weight:600}
+.fk-warm{fill:#a8661a}.fk-blue{fill:#1e4f99}.fk-cool{fill:#1f6f8a}
+.fk-angle{font-weight:750}
+.fk-tip{fill:#b23b25;font-weight:700;font-variant-numeric:tabular-nums}
+
+.bx-lead{max-width:72ch}
+.bx-figure{margin:.6rem 0 0;border:1px solid #c4d4d3;border-radius:.55rem;background:#fff;padding:.6rem}
+.bx-figure figcaption{margin:.45rem .2rem 0;font-size:.86rem;line-height:1.42}
+.bx-controls{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;align-items:end;margin:.6rem .2rem .2rem}
+.bx-controls label{display:grid;gap:.15rem;font-weight:650;font-size:.92rem}
+.bx-controls label.inline{display:flex;align-items:center;gap:.4rem}
+.bx-controls input[type=range]{width:min(17rem,100%)}
+.bx-controls output{color:#155287;font-variant-numeric:tabular-nums;font-weight:700}
+.bx-math{font:600 .86rem/1.55 ui-monospace,Menlo,monospace;background:#edf3f4;border-left:3px solid #638895;padding:.55rem .75rem;margin:.6rem 0;max-width:none;overflow-x:auto}
+.bx-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6d8a8a;margin-right:.35rem}
+
+/* Forward kinematics */
+.fk-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(16rem,1fr);grid-template-areas:"plot sliders" "plot side" "cap side";grid-template-rows:auto 1fr auto;gap:.5rem 1.4rem;align-items:start}
+.fk-plot{grid-area:plot;border:1px solid #c4d4d3;border-radius:.5rem;overflow:hidden;background:#f3f6f1}
+.fk-sliders{grid-area:sliders;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .7rem;align-items:center}
+.fk-sliders label{display:flex;justify-content:space-between;gap:.6rem;font-weight:650;white-space:nowrap;min-width:9.5rem}
+.fk-sliders output{color:#155287;font-variant-numeric:tabular-nums}
+.fk-sliders input[type=range]{width:100%;margin:.35rem 0}
+.fk-controls{grid-area:side}
+.fk-caption{grid-area:cap;font-size:.84rem;color:var(--muted);margin:0}
+.fk-tipline{margin:.1rem 0 .3rem}
+.fk-tipline .sensor-number{font-size:1.2rem;margin-left:.3rem}
+#fk-formula{margin:.35rem 0;font-size:.78rem}
+#fk-status{min-height:2.6em;font-size:.9rem;margin:.3rem 0;color:#2f5658;font-weight:600}
+.fk-controls>p{margin:.35rem 0}
+.fk-goals{list-style:none;padding:0;margin:.3rem 0;display:grid;gap:.2rem;font-size:.88rem}
+.fk-goals li{display:grid;grid-template-columns:1.2rem 6.6rem 1fr auto;gap:.3rem;align-items:center;border-bottom:1px solid #e1e9e6;padding:.1rem 0}
+.fk-goals li.done{color:#0e5c50}
+.fk-goal-mark{font-weight:800}
+.fk-goal-q{font-variant-numeric:tabular-nums;color:#4c6d6f}
+.fk-goals button{font-size:.78rem;padding:.12rem .45rem;display:none}
+.fk-goals.revealed button{display:inline-block}
+#fk-reveal{font-size:.86rem;margin-top:.3rem}
+@media (max-width:760px){.fk-layout{grid-template-columns:1fr;grid-template-areas:"plot" "sliders" "side" "cap";grid-template-rows:auto}}
+
+/* Joint types */
+.joint-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.joint-card{border:1px solid #c4d4d3;border-radius:.55rem;background:#fff;padding:.6rem .75rem}
+.joint-card svg{display:block;width:100%;height:auto;max-height:120px;background:#f3f6f1;border-radius:.35rem}
+.joint-card h3{font-size:1rem;margin:.55rem 0 .15rem}
+.joint-card p{font-size:.88rem;margin:.1rem 0;line-height:1.45}
+.joint-card .dof{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#8a5a33}
+
+/* Contact sensors */
+.contact-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.8rem 0}
+.contact-kinds div{border-top:3px solid #9cc4ba;padding-top:.35rem;font-size:.9rem}
+.contact-kinds dt{margin:0}.contact-kinds dd{margin:.2rem 0 0;max-width:none}
+.contact-kinds code{font-size:.85em}
+.signal-list{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.1rem}
+.signal-list li{display:grid;grid-template-columns:10.5rem 5.2rem minmax(0,1fr);gap:.2rem .7rem;align-items:baseline;border-bottom:1px solid #e1e9e6;padding:.3rem 0;font-size:.9rem}
+.signal-list .sig-name{font-weight:700}
+.sig-value{font-variant-numeric:tabular-nums;font-weight:650;color:#183b43}
+.sig-why{grid-column:3;color:#4c6d6f;font-size:.85rem}
+.sig-pill{justify-self:start;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:1rem;padding:.08rem .5rem;background:#e4ecec;color:#4c6d6f}
+.sig-pill[data-level=direct]{background:#1f8a77;color:#fff}
+.sig-pill[data-level=small],.sig-pill[data-level=tiny]{background:#f4dfc5;color:#7a4a14}
+.sig-pill[data-level=blind]{background:#f3d3cc;color:#8b2a1a}
+.sig-detail{grid-column:1/-1;display:flex;gap:.6rem;flex-wrap:wrap}
+
+/* Links */
+.links-detail{border:1px solid #c4d4d3;border-radius:.5rem;padding:.6rem .8rem;margin-top:.6rem;background:#fff}
+.links-detail h3{font-size:1rem;margin:0 0 .35rem}
+.link-meter{height:.7rem;background:#e4ecec;border-radius:3px;overflow:hidden;max-width:28rem}
+.link-meter i{display:block;height:100%;background:#1f8a77}
+#link-share{font-weight:700;color:#0e5c50;font-variant-numeric:tabular-nums}
+#link-math,#link-why{font-size:.88rem;margin:.3rem 0 0}
+.link-row{cursor:pointer}
+
+/* Timeline */
+.tl-svg{cursor:crosshair}
+#interp{font-size:.8rem}
+#policy-frame{font-size:.9rem;color:#2f5658;font-weight:600;margin:.4rem .2rem}
+
+@media (max-width:760px){
+  .joint-grid{grid-template-columns:1fr 1fr}
+  .contact-kinds{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .signal-list li{grid-template-columns:minmax(0,1fr) auto}
+  .signal-list .sig-value{grid-column:1/-1;order:3}
+  .sig-why{grid-column:1/-1;order:4}
+  .fk-goals li{grid-template-columns:1.2rem 5.6rem 1fr auto}
+  .bx-figure{padding:.4rem}
+}

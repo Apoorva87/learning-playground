@@ -1,5 +1,25 @@
 # Running learning trials
 
+## Workspace purpose and current project
+
+This repository is a local learning playground. It combines interactive browser lessons with reproducible tool trials, source notes, and learner feedback so that new subjects can be explored through concrete examples. Read `AGENTS.md` and this file before making project changes. Keep learner-facing material in English.
+
+### Physical AI course status · 2026-11-29
+
+The active Physical AI project is a local-only illustrated course in `topics/physical-ai/`. Its narrative follows a tabletop robot moving a blue block into a tray. The guided reader has thirteen chapters and 99 pages in story order, grouped into three acts: before the carry, during it, and after release. Every chapter opens with its act and moment, a top-view track of where the block is, a recap of the previous chapter, and what it receives and hands on; its last page names the next chapter. `topics/physical-ai/course/scene.js` holds the canonical scene (two 8 cm links; pickup, low fixture and tray at (12, −6), (12, 0) and (12, 6) cm in the base frame) and `course/story-data.js` holds the chapter order, moments and handoffs. Keep prose, figures and these two files consistent when editing a chapter. The landing page tracks course progress and lets the learner compare two system flows.
+
+Five interactive model studies provide additional depth:
+
+- **Marigold** traces an RGB image through a generative depth model. The released v1.0 pipeline ran on a real BridgeData V2 frame (MPS), with every denoising step, a five-seed ensemble and timings.
+- **OpenVLA** follows a visual patch through the projector into action tokens. The released 7B checkpoint ran in BF16 on the same frame: real features, projector activations, attention to image patches and stage timings. The story’s first command still uses a teaching token.
+- **Diffuser** demonstrates denoising a trajectory, with a small locally trained temporal U-Net, measured sampling costs, and architecture views.
+- **Learned world model** is a Dreamer-style recurrent state-space model trained locally on synthetic carry frames, with imagined frames and a KL surprise signal.
+- **SAFE-MLP** explores a learned failure detector and its calibration using recorded synthetic policy features.
+
+The evaluation chapter replays and scores 800 closed-loop MuJoCo carries (floating gripper, hand-written controller). The course runs and sources are under `topics/physical-ai/cases/block-to-tray/`. Reproducible local-browser regression coverage is in `topics/physical-ai/tests/reader.cjs`, with per-run checks in each run folder. Notebook data lives in ignored `.local/physical-ai/`. Read the notebook first when continuing the course, follow the learner’s section directions, update the visible progress in `topics/physical-ai/index.html`, and record whether each computation used an upstream checkpoint, locally trained model, synthetic input, simulation or teaching illustration. The learner asked to keep the revised course local until it is ready. Do not publish it without a later explicit request.
+
+The connected-story revision builds on commit `7989fb4` on branch `physical-ai-local-course`; check `git status` to see whether it has been committed. Learner review is still pending, so treat the current course as a local review draft, not a finished learner-approved course.
+
 Help the learner discover which tools, or parts of tools, fit the way they want to learn. Start from the tool and learning task they name. Read the [topic index](topics/README.md), [tool catalog](tools/README.md), and [preferences](preferences.md) before extending an existing experiment.
 
 Use English only in conversation, lesson content, interface labels, feedback requests, and workspace records. Check generated tool output for other languages and provide an English learner-facing version.

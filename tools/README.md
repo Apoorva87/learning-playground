@@ -14,6 +14,9 @@
 - [DaCe](dace/index.html) — Lower numerical Python into a dataflow graph and inspect the array regions and parallel maps. [Qwen study](../topics/qwen-forward-pass/dace/index.html)
 - [TorchInductor](torchinductor/index.html) — Compile tensor operations and compare the captured graph with the buffers and kernels it generates. [Qwen study](../topics/qwen-forward-pass/torchinductor/index.html)
 - [MLCommons Chakra](chakra/index.html) — Link execution events and inspect their control, timing and tensor relationships. [Qwen study](../topics/qwen-forward-pass/chakra/index.html)
+- [MuJoCo](mujoco/README.md) — Simulate contact, friction and slip for a robot task, then run it many times. [Physical AI closed-loop run](../topics/physical-ai/cases/block-to-tray/runs/sim-closed-loop/notes.md)
+- [Marigold](marigold/README.md) — Run the released v1.0 generative depth model and watch each DDIM step’s clean-depth estimate on a real robot frame. [Physical AI real-frame run](../topics/physical-ai/cases/block-to-tray/runs/marigold-real/notes.md)
+- [OpenVLA](openvla/README.md) — Run the released 7B vision-language-action model on a real Bridge frame, with stage timings, attention to image patches and the decoded action. [Physical AI real-frame run](../topics/physical-ai/cases/block-to-tray/runs/openvla-real/notes.md)
 
 ## Register a tool
 

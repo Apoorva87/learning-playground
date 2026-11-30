@@ -2,6 +2,8 @@
 
 [Read the chapter](../../../../course/marigold.html) · [Rendered six-stage figure](architecture.html) · [Inspect the figure source](architecture.src.html) · [First-screen visual check](architecture.sheet.png)
 
+**Update, November 29, 2026:** the chapter now also runs the complete released pipeline on a real BridgeData V2 frame. That run records every DDIM step, a five-seed ensemble and measured timings. See the [real-frame run record](../marigold-real/notes.md). The figure and first-convolution probe below are unchanged. Their scene, latent and depth drawings remain teaching illustrations.
+
 ## Input and outcome
 
 The visual brief was to trace one RGB frame of a blue block through the original Marigold depth architecture, including what changes when a gripper covers the object. The scene is schematic. The figure uses a worked 512 × 768 RGB input and derives its tensor dimensions from the released v1.0 configuration. The separate scalar DDIM and metric-anchor examples use constructed numbers.

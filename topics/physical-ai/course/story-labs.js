@@ -26,7 +26,7 @@ for (const figure of document.querySelectorAll('figure[data-instrument]')) {
       });
       out.textContent=rows[v][0]+' produces '+(rows[v][1]/1e6).toFixed(3)+' MB/s of example payload. RGB8 and 16-bit depth use 640 × 480 at 30 Hz. Seven float angles arrive at 1 kHz. Protocol headers and extra copies are excluded.';
     }else if(kind==='ik'){
-      const distance=v===2?17:12, scale=15, base=202, baseline=102, linkLength=8;
+      const distance=v===2?Math.hypot(12,11):Math.hypot(12,6), scale=15, base=202, baseline=102, linkLength=8;
       const reach=Math.min(distance,2*linkLength);
       // Two equal links put the elbow on the perpendicular bisector of the reach.
       const elbowX=base+scale*reach/2;
@@ -38,9 +38,9 @@ for (const figure of document.querySelectorAll('figure[data-instrument]')) {
       dot(base,baseline,9,'#254c57');dot(elbowX,elbowY,9,'#294c54');
       if(tip!==target)dot(tip,baseline,5,'#294c54');
       dot(target,baseline,7,b);
-      label(base-75,baseline+28,'Base');label(target+12,baseline+6,'Tray '+distance+' cm',b);
+      label(base-75,baseline+28,'Base');label(Math.min(target+12,520),baseline+(v===2?28:6),'Tray '+distance.toFixed(1)+' cm',b);
       label(elbowX+16,elbowY+(v===0?8:-12),'Elbow',a);
-      out.textContent=v===2?'17 cm lies beyond the two links’ combined 16 cm reach. No elbow angle reaches the target.':(v===0?'Upper elbow: q₁ ≈ +41.4°, q₂ ≈ −82.8°.':'Lower elbow: q₁ ≈ −41.4°, q₂ ≈ +82.8°. ')+' Both links are 8 cm long. The target stays fixed.';
+      out.textContent=(v===2?'A tray moved to (12, 11) lies 16.3 cm from the shoulder, beyond the two links’ combined 16 cm reach. No elbow angle reaches it.':(v===0?'Upper elbow: q₁ ≈ +59.6°, q₂ ≈ −66.0°.':'Lower elbow: q₁ ≈ −6.5°, q₂ ≈ +66.0°.')+' Both links are 8 cm long and the tray stays at (12, 6) cm.')+' The drawing turns the view so the shoulder-to-tray line runs left to right.';
     }else if(kind==='memory'){
       const steps=['Belief at t','Action','Prior at t+1',v?'Imagine on':'Posterior'];
       steps.forEach((name,i)=>{

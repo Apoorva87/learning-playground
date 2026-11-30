@@ -28,7 +28,7 @@
     get('arithmetic').textContent = occluded.checked ? 'Camera occluded. Keep the prediction x = 5.00 cm, P = 1.00 cm² for this tick.' :
       'K = 1 / (1 + ' + Number(cameraVariance.toFixed(4)) + ') ≈ ' + gain.toFixed(2) + '. x = 5 + K × 1.25 ≈ ' + mean.toFixed(2) + ' cm. P ≈ ' + variance.toFixed(2) + ' cm².'
     get('plot-desc').textContent = 'Arm prior centered at 5 cm. ' + (occluded.checked ? 'Camera observation unavailable. ' : 'Camera observation at 6.25 cm. ') + 'Fused estimate ' + mean.toFixed(2) + ' cm with standard deviation ' + spread.toFixed(2) + ' cm.'
-    get('state-packet').textContent = 't = 0.20 s      frame = carry_from_pickup\nobject = blue_block      grasp = assumed_closed\nx = ' + mean.toFixed(3) + ' cm             Pxx = ' + variance.toFixed(4) + ' cm²'
+    get('state-packet').textContent = 't = 0.30 s      frame = carry_from_pickup\nobject = blue_block      grasp = assumed_closed\nx = ' + mean.toFixed(3) + ' cm             Pxx = ' + variance.toFixed(4) + ' cm²'
   }
   sigma.addEventListener('input', updateBelief)
   occluded.addEventListener('change', updateBelief)

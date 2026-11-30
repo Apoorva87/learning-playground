@@ -1,0 +1,39 @@
+/* Arm, configuration-space and timing figures for the planning chapter. */
+.pa-figure{margin:1.2rem 0;padding:clamp(.7rem,2vw,1.1rem);border:1px solid #b5cbc4;border-radius:.6rem;background:#f4f8f6;max-width:100%}
+.pa-figure canvas{display:block;width:100%;touch-action:none;background:#fbfdfc;border-radius:.35rem}
+.pa-figure figcaption{color:#315957;font-size:.9rem;margin-top:.55rem;max-width:80ch}
+.pa-controls{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:flex-end;margin:0 0 .7rem}
+.pa-controls label{display:grid;gap:.2rem;font-size:.88rem;font-weight:650;color:#244b52}
+.pa-controls select,.pa-controls input[type=number]{font-size:.9rem;padding:.28rem .5rem}
+.pa-controls input[type=number]{width:5.5rem;border:1px solid #86a5ae;border-radius:5px;background:#fff}
+.pa-seg{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.pa-seg>span{font-size:.82rem;font-weight:650;color:#4b6a6f;margin-right:.15rem}
+.pa-seg button,.pa-actions button{font-size:.88rem;padding:.3rem .65rem}
+.pa-seg button[aria-pressed=true]{background:#194954;color:#fff;border-color:#194954}
+.pa-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.pa-actions button.primary{background:#175a52;color:#fff;border-color:#175a52}
+.pa-actions button:disabled{opacity:.45;cursor:default}
+.pa-check{display:flex!important;align-items:center;gap:.4rem;grid-auto-flow:column}
+.pa-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.pa-pair>div{min-width:0}
+.pa-pane-title{font-size:.8rem;font-weight:700;color:#4b6a6f;letter-spacing:.02em;margin:0 0 .25rem}
+.pa-sliders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem 1rem;margin:.6rem 0 0}
+.pa-sliders label{display:grid;gap:.1rem;font-size:.86rem;font-weight:650;color:#244b52}
+.pa-sliders label output,.pa-scrub output{font-weight:500;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.pa-sliders input[type=range]{width:100%}
+.pa-scrub{display:grid;gap:.15rem;margin:.6rem 0 0;font-size:.88rem;font-weight:650;color:#244b52}
+.pa-scrub input{width:100%}
+.pa-readout{display:block;font-variant-numeric:tabular-nums;font-size:.92rem;color:#1d4249;min-height:2.6em;margin:.5rem 0 0}
+.pa-status{font-variant-numeric:tabular-nums;font-size:.9rem;color:#244b52;margin:.45rem 0 0;min-height:1.5em}
+.pa-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.8rem;color:#3d5f64;margin:.45rem 0 0;padding:0;list-style:none}
+.pa-legend li{display:flex;align-items:center;gap:.35rem;max-width:none}
+.pa-legend i{display:inline-block;width:.95rem;height:.7rem;border-radius:2px;border:1px solid #0002}
+.pa-time{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:.8rem}
+.pa-time>div{min-width:0}
+.pa-table td,.pa-table th{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pa-compute td:first-child{font-weight:650}
+@media(max-width:700px){
+  .pa-pair,.pa-time{grid-template-columns:1fr}
+  .pa-controls{gap:.5rem .9rem}
+  .pa-sliders{grid-template-columns:1fr}
+}

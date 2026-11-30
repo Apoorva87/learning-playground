@@ -1,0 +1,20 @@
+/* Control chapter figures. SVGs are drawn at the container's pixel width so labels stay legible. */
+.cx-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.cx-svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#25443c}
+.cx-title{font-weight:700}
+.cx-note{fill:#4c6d6f}
+.cx-value{font-weight:650;fill:#183b43;font-variant-numeric:tabular-nums}
+.cx-warm{fill:#a8661a;font-weight:650}
+.cx-alarm{fill:#b23b25;font-weight:700}
+.cx-lead{max-width:72ch}
+.cx-figure{margin:.6rem 0 0;border:1px solid #c4d4d3;border-radius:.55rem;background:#fff;padding:.6rem}
+.cx-figure figcaption{margin:.45rem .2rem 0;font-size:.86rem;line-height:1.42}
+.cx-controls{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;align-items:end;margin:.2rem .2rem .55rem}
+.cx-controls label{display:grid;gap:.15rem;font-weight:650;font-size:.92rem}
+.cx-controls input[type=range]{width:min(15rem,100%)}
+.cx-controls output{color:#155287;font-variant-numeric:tabular-nums;font-weight:700}
+.cx-math{font:600 .86rem/1.55 ui-monospace,Menlo,monospace;background:#edf3f4;border-left:3px solid #638895;padding:.55rem .75rem;margin:.6rem 0;max-width:none}
+.cx-table{font-size:.88rem;margin:.5rem 0 0}
+.cx-table td,.cx-table th{padding:.3rem .5rem;font-variant-numeric:tabular-nums}
+.cx-table th:first-child{width:40%}
+@media (max-width:520px){.cx-figure{padding:.4rem}.cx-controls{gap:.4rem 1rem}}

@@ -9,7 +9,7 @@
 <main>
 <p class="kicker">Generative trajectory planning · Model study</p>
 <h1>Plan by denoising a trajectory</h1>
-<p class="lede">The blue block must travel 12 cm. A round fixture blocks the direct route. Give a denoiser both endpoints and watch it decide which side to pass.</p>
+<p class="lede">The blue block must travel 12 cm. A round fixture blocks the direct route. The planning chapter searched a grid for a detour. Here, give a denoiser both endpoints and watch it decide which side to pass.</p>
 <section class="diff-stage" aria-labelledby="route-title">
 <div class="diff-heading"><h2 id="route-title">A plan emerging from noise</h2><p>Recorded inference · Top view</p></div>
 <div class="diff-choices">
@@ -64,8 +64,8 @@
 <section>
 <h2>When would you decline the plan?</h2>
 <p>Both endpoints can be exact while a segment crosses the fixture. The replay checks the closest point on every straight segment between adjacent predicted centers against a 1.5 cm exclusion radius. This check covers only a planar block-center path. A physical arm also needs joint feasibility, clearance for every link and the grasped block, timing limits, and a way to detect that the real block moved differently.</p>
-<p><a href="diffuser.html?step=1">Reopen the trajectory</a> and try robot-time row 0 after 16 passes. Compare its action with the position of row 1. The training loss encourages consistency between these channels but does not impose an exact dynamics equation. The next chapter follows a different signal during execution. If the gripper moves as planned but the block slips, can a learned monitor detect the failure?</p>
+<p><a href="diffuser.html?step=1">Reopen the trajectory</a> and try robot-time row 0 after 16 passes. Compare its action with the position of row 1. The training loss encourages consistency between these channels but does not impose an exact dynamics equation. Once a sampled path passes these checks, the arm can start the carry. The next chapter sends the accepted path to the motors and follows two clocks: the servo’s and the camera’s. <a href="control.html">Continue to feedback control →</a></p>
 </section>
 </main>
-<footer class="next"><a href="planning.html">← Task and motion planning</a><a href="../index.html#planning">Discuss this model</a><a href="safety-model.html">Safety model →</a></footer>
+<footer class="next"><a href="planning.html">← Task and motion planning</a><a href="../index.html#planning">Discuss this model</a><a href="control.html">Feedback control →</a></footer>
 </body></html>

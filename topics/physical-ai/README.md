@@ -2,9 +2,9 @@
 
 Start at the [HTML learning map and course notebook](index.html). The running example is a tabletop arm moving a blue block into a tray. The goal is to trace one decision from observation to motion, explain what each component contributes, and pick the subjects that warrant a deeper course.
 
-## Local course draft
+## Course status
 
-The revised course is being developed locally at the learner’s request. The earlier map and three starter labs had already been published. Continue editing and reviewing this revision in the local notebook until the learner considers it ready for release.
+At the learner’s request on November 29, 2026, the connected-story revision was merged into `main` and published on [GitHub Pages](https://apoorva87.github.io/learning-playground/topics/physical-ai/index.html). Learner review is pending. Pushes to `main` redeploy the site, so develop later revisions on a branch and merge them when the learner asks.
 
 The [illustrated reading route](course/body.html?step=0) follows one attempt in the order it happens, in thirteen chapters and 99 pages:
 
@@ -12,7 +12,7 @@ The [illustrated reading route](course/body.html?step=0) follows one attempt in 
 - **Act II · During the carry:** runtime clocks, the uncertain grasp, two possible futures, a learned world model, inside SAFE-MLP.
 - **Act III · After the carry:** scoring after release, then rewinding to the training data.
 
-Every chapter opens with the act and moment, a top-view track of where the block is, a recap of the previous chapter, and what the chapter receives and hands on. Its last page names the next chapter and the result it passes along. The canonical scene (two 8 cm links; pickup, low fixture and tray at (12, −6), (12, 0) and (12, 6) cm in the base frame) lives in `course/scene.js`, and the per-chapter story data in `course/story-data.js`. Next and Previous move between pages, Contents groups chapters by act, and the local homepage offers Resume. Comments from the guided reader include their chapter and page. Course notes belong in the private HTML notebook.
+Every chapter opens with the act and moment, a top-view track of where the block is, a recap of the previous chapter, and what the chapter receives and hands on. Its last page names the next chapter and the result it passes along. The canonical scene (two 8 cm links; pickup, low fixture and tray at (12, −6), (12, 0) and (12, 6) cm in the base frame) lives in `course/scene.js`, and the per-chapter story data in `course/story-data.js`. Next and Previous move between pages, Contents groups chapters by act, and the homepage offers Resume. Comments from the guided reader include their chapter and page. Course notes belong in the private HTML notebook.
 
 ## Illustrated model studies
 

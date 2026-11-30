@@ -9,7 +9,7 @@ This repository is a local learning playground. It combines interactive browser 
 - Keep learner-facing materials in English. Preserve traceable sources, versions, inputs, outputs, and reproducible commands for tool trials.
 - Do not publish local drafts without the learner’s explicit request.
 
-## Physical AI · local review draft
+## Physical AI · published, review pending
 
 The active Physical AI course is in `topics/physical-ai/`. It follows a tabletop robot moving a blue block into a tray. The landing page provides the progress record, the local HTML notebook, a switchable model-flow overview, and direct lesson links. The guided reader spans thirteen chapters and 99 pages in story order (Act I before the carry, Act II during it, Act III after release), with Previous/Next navigation, a contents menu grouped by act, a resume point, and feedback attached to the chapter and page. Each chapter opens with where the block is, a recap of the previous chapter and what it receives and hands on. The canonical scene is `topics/physical-ai/course/scene.js`; chapter order, moments and handoffs are in `course/story-data.js`. Keep them consistent with the prose.
 
@@ -23,6 +23,6 @@ Five deeper interactive model studies are ready for review:
 
 The evaluation chapter scores 800 closed-loop MuJoCo carries. Shared case assets and run records live in `topics/physical-ai/cases/block-to-tray/`. The reader regression check is `topics/physical-ai/tests/reader.cjs`. Some visuals are teaching illustrations and some measurements use seeded, synthetic or simulated inputs. Use each run record to distinguish these from computations on released weights or a locally trained model.
 
-The learner asked to keep the revised course local until it is ready. Do not publish it without a later explicit request. Continue from the private notebook at `.local/physical-ai/` using the workflow in `topics/physical-ai/README.md`. Read the learner’s latest section directions before revising lessons, update the progress timeline, and leave review status pending until the learner responds.
+On 2026-11-29 the learner asked to merge the connected-story revision into `main`, and it is live on GitHub Pages at https://apoorva87.github.io/learning-playground/topics/physical-ai/index.html. Every push to `main` redeploys the site, so develop later revisions on a branch and merge them only when the learner asks. Continue from the private notebook at `.local/physical-ai/` using the workflow in `topics/physical-ai/README.md`. Read the learner’s latest section directions before revising lessons, update the progress timeline, and leave review status pending until the learner responds.
 
-As of 2026-11-29, the connected-story revision builds on commit `7989fb4` on branch `physical-ai-local-course`; check `git status` to see whether it has been committed. The learner has not yet approved the revised coursework.
+The published revision is commit `30b9f1a` (on `main` and `physical-ai-local-course`). Comments left on the public site stay in the reader’s browser, so the learner’s review arrives through the conversation or the local notebook. The learner has not yet reviewed the published coursework.

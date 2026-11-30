@@ -22,6 +22,8 @@
 
 **Physical AI connected story, November 29, 2026.** After a review of gaps, the learner asked: “make sure the lessons have a well connected story..going from 1 lesson to next..so the reader can understand.. and go ahed with your suggestions and updates.” The reading route now follows one attempt in time order (before, during and after the carry). Each chapter opens with where the block is, a recap of the previous chapter, and what it receives and hands on. The revision also adds a learned world-model study, real-checkpoint runs, a closed-loop simulation and more figures. Feedback on the revision is pending. [Illustrated course](topics/physical-ai/course/body.html?step=0)
 
+**Physical AI publishing, November 29, 2026.** After the commit, the learner asked to “merge in main..i would expect it to be on github pages”. This lifts the earlier request to keep drafts local for this revision, which is now on the public site. They read the course on GitHub Pages rather than through the local notebook server. Feedback is still pending. [Course on GitHub Pages](https://apoorva87.github.io/learning-playground/topics/physical-ai/index.html)
+
 | Date | Learning task | Tool or component | What I would use and why | Trial |
 | --- | --- | --- | --- | --- |
 | Nov 24, 2026 | Learning KV caches | DeepTutor | One of my favorites so far. | [Trial](topics/how-transformers-remember/cases/one-more-token/runs/2026-11-24-deeptutor/notes.md) |
